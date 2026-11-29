@@ -1,0 +1,131 @@
+# Builds the website, checks it, and publishes it to GitHub Pages.
+#
+# GitHub runs workflows only from `.github/workflows/` at the root of a
+# repository, so this file takes effect when this folder is the root of a
+# repository of its own. The README describes that and the alternative.
+
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# The least the two jobs need: read the source, publish to Pages, and prove
+# to Pages which workflow is publishing.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time. A run that has started is left to finish, so a
+# deployment is never cut off half way.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the source
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check types
+        run: npm run typecheck
+
+      - name: Test the build scripts
+        run: node --test scripts/test/*.test.mjs
+
+      - name: Read the Pages configuration
+        id: pages
+        uses: actions/configure-pages@v6
+
+      # The site is built for one address. With the custom domain active in
+      # site.config.json it is the domain, served at "/". Otherwise it is the
+      # project page, served under "/<repository name>/".
+      - name: Work out the address the site is published at
+        id: address
+        env:
+          REPOSITORY_NAME: ${{ github.event.repository.name }}
+          PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          active="$(node -p "require('./site.config.json').customDomainActive === true")"
+          domain="$(node -p "require('./site.config.json').customDomain || ''")"
+          # Where Pages says it serves this repository: "/" or "/<name>/".
+          served="${PAGES_BASE_PATH%/}/"
+
+          if [ "$active" = "true" ]; then
+            if [ -z "$domain" ]; then
+              echo "::error::site.config.json has customDomainActive set to true but no customDomain."
+              exit 1
+            fi
+            if [ "$served" != "/" ]; then
+              echo "::error::site.config.json says the custom domain is active, but GitHub Pages serves this repository under ${served}. Set the custom domain in the repository's Pages settings first."
+              exit 1
+            fi
+            if [ "${PAGES_ORIGIN#*://}" != "$domain" ]; then
+              echo "::warning::GitHub Pages serves this repository at ${PAGES_ORIGIN}, but the site is built for https://${domain} (customDomain in site.config.json). Make the two agree."
+            fi
+            base_path="/"
+            site_url="https://${domain}"
+          else
+            base_path="/${REPOSITORY_NAME}/"
+            site_url="${PAGES_ORIGIN}${base_path%/}"
+            if [ "$served" != "$base_path" ]; then
+              # Not a project page: a user or organisation site, or a custom
+              # domain saved in the Pages settings before customDomainActive
+              # was switched on. Build for where the site is really served.
+              echo "::warning::GitHub Pages serves this repository at ${PAGES_ORIGIN}${served}, not under ${base_path}. The site is built for that address. If a custom domain is now in use, set customDomainActive to true in site.config.json."
+              base_path="$served"
+              site_url="${PAGES_ORIGIN}${served%/}"
+            fi
+          fi
+
+          echo "base_path=${base_path}" >> "$GITHUB_OUTPUT"
+          echo "site_url=${site_url}" >> "$GITHUB_OUTPUT"
+          echo "Building for ${site_url} with the base path ${base_path}"
+
+      - name: Build
+        env:
+          BASE_PATH: ${{ steps.address.outputs.base_path }}
+          SITE_URL: ${{ steps.address.outputs.site_url }}
+        run: npm run build
+
+      # The checks need the same address as the build they check.
+      - name: Verify the build output
+        env:
+          BASE_PATH: ${{ steps.address.outputs.base_path }}
+          SITE_URL: ${{ steps.address.outputs.site_url }}
+        run: npm run verify
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

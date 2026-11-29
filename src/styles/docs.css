@@ -1,0 +1,275 @@
+/* Typography for a documentation page. The HTML comes from the Markdown
+   files in docs/, rendered while the site is built. */
+
+.doc-prose {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--color-ink);
+  overflow-wrap: break-word;
+}
+
+.doc-prose > :first-child {
+  margin-top: 0;
+}
+
+.doc-prose h2 {
+  margin-top: 3.2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-line);
+  font-size: 1.6rem;
+}
+
+.doc-prose h3 {
+  margin-top: 2.2rem;
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
+}
+
+.doc-prose h4 {
+  margin-top: 1.8rem;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.doc-prose p,
+.doc-prose ul,
+.doc-prose ol,
+.doc-prose blockquote,
+.doc-prose .table-wrap,
+.doc-prose .code-panel {
+  margin-top: 1.15rem;
+}
+
+.doc-prose ul,
+.doc-prose ol {
+  padding-left: 1.4rem;
+}
+
+.doc-prose ul {
+  list-style: none;
+}
+
+.doc-prose ul > li {
+  position: relative;
+}
+
+.doc-prose ul > li::before {
+  content: '';
+  position: absolute;
+  left: -1.1rem;
+  top: 0.78em;
+  width: 0.4rem;
+  height: 1px;
+  background: var(--color-sun);
+}
+
+.doc-prose ol {
+  list-style: decimal;
+}
+
+.doc-prose ol > li::marker {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--color-ink-2);
+}
+
+.doc-prose li + li,
+.doc-prose li > ul,
+.doc-prose li > ol {
+  margin-top: 0.45rem;
+}
+
+.doc-prose strong {
+  font-weight: 600;
+}
+
+.doc-prose a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-sun-deep);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+.doc-prose a:hover {
+  text-decoration-color: var(--color-sun);
+  color: var(--color-sun);
+}
+
+.doc-prose :not(pre) > code {
+  padding: 0.12em 0.36em;
+  background: var(--color-raised);
+  border: 1px solid var(--color-line);
+  border-radius: 0.3rem;
+  overflow-wrap: anywhere;
+}
+
+.doc-prose blockquote {
+  padding: 0.9rem 1.1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-left: 2px solid var(--color-sun);
+  border-radius: 0 0.5rem 0.5rem 0;
+  color: var(--color-ink-2);
+}
+
+.doc-prose blockquote > :first-child {
+  margin-top: 0;
+}
+
+.doc-prose hr {
+  margin-top: 2.5rem;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+/* Tables scroll inside their own box on a narrow screen. */
+.doc-prose .table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 0.6rem;
+}
+
+.doc-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.doc-prose th {
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-ink-2);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.doc-prose td {
+  padding: 0.7rem 0.9rem;
+  vertical-align: top;
+  border-top: 1px solid var(--color-line);
+  min-width: 7rem;
+}
+
+.doc-prose tbody tr:first-child td {
+  border-top: 0;
+}
+
+/* Code panels: a title bar with the language and a copy button. */
+.code-panel {
+  background: var(--color-terminal);
+  border: 1px solid var(--color-line);
+  border-radius: 0.6rem;
+  overflow: hidden;
+}
+
+.code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.3rem 0.4rem 0.3rem 0.9rem;
+  border-bottom: 1px solid var(--color-line);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+
+.code-copy {
+  min-height: 1.9rem;
+  padding: 0.15rem 0.6rem;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--color-ink-2);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+
+.code-copy:hover {
+  color: var(--color-ink);
+  border-color: var(--color-line-control);
+}
+
+.code-copy[data-copied='true'] {
+  color: var(--color-ok);
+  border-color: color-mix(in srgb, var(--color-ok) 45%, transparent);
+}
+
+.code-panel pre {
+  margin: 0;
+  padding: 0.95rem 1.05rem 1.05rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.7;
+  tab-size: 2;
+}
+
+.code-panel pre code {
+  font-size: inherit;
+}
+
+/* Syntax colours, applied to the classes the highlighter writes at build time. */
+.hljs-comment,
+.hljs-quote {
+  color: var(--color-ink-3);
+  font-style: italic;
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition {
+  color: var(--color-ok);
+}
+
+.hljs-keyword,
+.hljs-built_in,
+.hljs-literal,
+.hljs-selector-tag,
+.hljs-section {
+  color: var(--color-sun);
+}
+
+.hljs-number,
+.hljs-symbol,
+.hljs-variable,
+.hljs-template-variable {
+  color: var(--color-research);
+}
+
+.hljs-attr,
+.hljs-attribute,
+.hljs-title,
+.hljs-type,
+.hljs-name,
+.hljs-meta {
+  color: #d9c9a8;
+}
+
+.hljs-deletion {
+  color: var(--color-ink-2);
+}
+
+/* Words that only a screen reader needs. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

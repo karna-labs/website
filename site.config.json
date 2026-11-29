@@ -1,0 +1,29 @@
+{
+  "name": "KARNA OS",
+  "fullName": "Knowledgeable AI for Responsive Needs & Assistance",
+  "website": "https://karnaos.io",
+  "customDomain": "karnaos.io",
+  "customDomainActive": false,
+  "github": {
+    "repository": "https://github.com/kajeevan025/karna-os",
+    "sourcePublic": false
+  },
+  "documents": {
+    "contributing": null,
+    "codeOfConduct": null,
+    "securityPolicy": null,
+    "goodFirstIssues": null,
+    "discussions": null
+  },
+  "community": {
+    "discord": null,
+    "matrix": null,
+    "forum": null,
+    "meetings": null
+  },
+  "project": {
+    "status": "Early Development",
+    "license": "TBD",
+    "version": "0.1.0"
+  }
+}

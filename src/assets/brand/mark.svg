@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- The sun's path: a dotted arc standing just above the horizon. -->
+  <path d="M9 44A23 28 0 0 1 55 44" stroke="currentColor" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="0 3.3459"/>
+  <!-- The horizon: the top of a large circle. -->
+  <path d="M5 51.97A64 64 0 0 1 59 51.97" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- The sun, a third of the way along its path. -->
+  <circle cx="21" cy="19.41" r="10" fill="#F2A73B"/>
+</svg>

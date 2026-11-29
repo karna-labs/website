@@ -1,0 +1,135 @@
+# Roadmap
+
+This page lists the project's eight phases, item by item, each with its status and one sentence on where it stands, and ends with what is being worked on next.
+
+Read each row as a statement about today: **Implemented** means it runs in the emulator (QEMU), **In development** means work has started, **Planned** means it is intended and not built, and **Research** means an idea only. Dates are not promised for any item.
+
+Nothing has yet run on a phone. Phases 1 to 4 are largely implemented in the emulator, phase 5 is partly implemented, and phases 6 and 7 are planned.
+
+## Phase 0: Foundation
+
+| Item | Status | Where it stands |
+|---|---|---|
+| Repository | **Implemented** | One repository holds the services, apps, shared packages, image configuration, scripts and documents. |
+| Architecture | **Implemented** | The layers described in [architecture.md](architecture.md) are built and run together. |
+| Development environment | **Implemented** | The image builds in a container on an Apple Silicon Mac or directly on a Linux host, and runs in QEMU. |
+| Documentation | **Implemented** | The repository documents the bus, apps, packages, confinement, the assistant and the design language. |
+| Governance | **Planned** | No governance document, contribution guide or code of conduct exists yet. |
+| Licensing | **Planned** | No licence has been chosen. |
+
+## Phase 1: Boot
+
+| Item | Status | Where it stands |
+|---|---|---|
+| ARM64 | **Implemented** | The image is built for ARM64 and runs on QEMU's `virt` machine. |
+| Linux kernel | **Implemented** | Linux 6.12. |
+| Buildroot | **Implemented** | The image is built with Buildroot and the project's external tree. Pinning Buildroot to a tag for repeatable builds is **Planned**. |
+| QEMU | **Implemented** | `make run` boots the image to the home screen. |
+| Custom init | **Implemented** | `karna-init` is process 1 and starts and supervises every service. |
+| Basic file system | **Implemented** | A read-only system partition and a separate data partition that is formatted on first boot. |
+| Basic networking | **Implemented** | A wired network with DHCP in the emulator. |
+
+## Phase 2: System
+
+| Item | Status | Where it stands |
+|---|---|---|
+| System services | **Implemented** | System, settings, notifications, app manager, shared files and assistant, on one service bus. |
+| Security model | **Implemented** | One Linux user per app, namespaces, no capabilities and a system-call filter. See [security.md](security.md). |
+| Permissions | **Implemented** | Checked on every call; an installed app holds none until the person approves it in the Apps app. |
+| A permission prompt at first use | **Planned** | An app is not yet prompted at the moment it first needs a permission. |
+| Storage | **Implemented** | Private data per app, shared storage behind one service, and the hand-over of one chosen file to an app. |
+| Networking | **Implemented** | An app has no network unless it holds the `network` permission. A network status service is **Planned**. |
+| Logging | **Implemented** | A system log and one log per app, kept in memory and lost on reboot. |
+| Package management | **Implemented** | Signed `.kpk` packages install, update and uninstall on a running device. |
+| Installing a package file from the interface | **In development** | The app manager's side is being written; today packages arrive through the developer connection. |
+| App store | **Planned** | An app to browse a catalogue, install and update. |
+| Resource limits for apps | **Planned** | Memory, processor time and disk space are not limited. |
+
+## Phase 3: UI
+
+| Item | Status | Where it stands |
+|---|---|---|
+| Wayland | **Implemented** | Apps are Wayland clients. |
+| Compositor | **Implemented** | An interim compositor, Weston, with software rendering. The project's own compositor is **Planned**. |
+| Window management | **Implemented** | One app at a time, full screen. An app switcher and a system-wide navigation layer are **Planned** and need the project's compositor. |
+| Touch input | **Implemented** | A tablet-style pointer in the emulator, with a cursor. A touch screen comes with hardware and is **Planned**. |
+| On-screen keyboard | **Implemented** | English and the script of each of the system's languages. |
+| Launcher | **Implemented** | The home screen with its dial of apps, and an app drawer with search. |
+| Settings | **Implemented** | Language, theme, time zone and clock format, applied system-wide and live. |
+| Notifications | **Implemented** | A notifications service and a shade on the home screen. |
+| Lock screen | **Implemented** | A PIN keeps a person out of the interface. It does not encrypt data. |
+| Languages | **Implemented** | 23 languages. English and Kannada were written by the project; the other 21 are drafts awaiting review by native speakers. |
+
+## Phase 4: Developer platform
+
+| Item | Status | Where it stands |
+|---|---|---|
+| SDK | **Implemented** | `karna_sdk`, a Dart client for the bus, and `karna_ui`, the shared UI package. |
+| CLI | **Planned** | There is no separate command-line tool for app developers. Build scripts and the on-device tools `karna-pkg` and `karna-busctl` exist. |
+| Application APIs | **Implemented** | The methods of the system services, reached through the bus. The protocol is at version 0 and will change. |
+| Application packaging | **Implemented** | Packages are signed with a publisher key and verified on the device. |
+| Developer documentation | **Implemented** | The repository explains how to write, translate, test, build and install an app. |
+| Testing framework | **Implemented** | `make test` runs every test that needs no device; `make boot-test` checks a booted image. |
+| Continuous integration | **Planned** | Tests are run by hand. |
+
+## Phase 5: AI OS
+
+| Item | Status | Where it stands |
+|---|---|---|
+| AI runtime | **Implemented** | The `in.karna.assistant` service runs an inference engine on the device. |
+| Local models | **Implemented** | A small default model; any GGUF chat model can take its place. |
+| On-device inference | **Implemented** | No question or answer leaves the device. |
+| AI permissions | **Implemented** | The assistant acts through the bus under its own limited identity. It has three kinds of action: open an app, change the theme, change the language. |
+| Commands in Indian languages | **Implemented** | Commands are understood in all 23 languages, from word lists that are drafts for nine of them. |
+| Conversation in Indian languages | **Planned** | The model converses in English only. |
+| Voice | **Planned** | Needs audio. |
+| Memory | **Planned** | Only the last few messages of a conversation are kept. |
+| Context engine | **Planned** | Not started. |
+
+See [ai.md](ai.md).
+
+## Phase 6: Hardware
+
+| Item | Status | Where it stands |
+|---|---|---|
+| ARM64 reference board | **Planned** | The system has only run in the emulator. |
+| Mobile hardware | **Planned** | A phone with good mainline Linux support is to be chosen: display, touch, Wi-Fi, battery, then modem. |
+| Calls and messages | **Planned** | In India calling needs VoLTE, which is the hardest part of mainline phone support. |
+| Camera | **Planned** | No camera service or app. |
+| Audio | **Planned** | No audio service; the device has no sound. |
+| Sensors | **Planned** | Not started. |
+| GPU | **Planned** | Graphics are rendered in software. |
+| Power management | **Planned** | No battery handling. |
+
+## Phase 7: KARNA device
+
+| Item | Status | Where it stands |
+|---|---|---|
+| Reference phone | **Planned** | Follows hardware bring-up. |
+| Hardware partnerships | **Planned** | Not started. |
+| Production builds | **Planned** | Every image today is a development image with an open root console. |
+| OTA updates | **Planned** | Signed system updates with A/B slots and rollback. |
+| Security updates | **Planned** | There is no way yet to deliver an update to the system itself. A security audit is also **Planned**. |
+
+## Beyond the phases
+
+| Item | Status | Where it stands |
+|---|---|---|
+| A microkernel or seL4-style foundation with capability-based security | **Research** | An idea only. See [architecture.md](architecture.md#long-term-research-direction). |
+
+## What is next
+
+The current target is the Developer Edition: a complete system in the emulator that a developer can build apps for, install them on and use day to day. Everything in it can be built and verified without phone hardware. Still open:
+
+- installing apps from the interface and from a catalogue;
+- asking for a permission when an app first needs it;
+- signed system updates with rollback;
+- verified boot;
+- authenticated developer access in place of the open root console;
+- sound;
+- the project's own compositor, and with it back and home gestures and an app switcher;
+- a system-call filter that lists what is allowed, and limits on an app's memory, processor time and disk space;
+- a network status service, a browser and a music app;
+- continuous integration and pinned, reproducible builds.
+
+After the Developer Edition comes a phone: choosing one with good mainline Linux support and bringing up its display, touch, Wi-Fi, sound, battery and modem. Then calling and messaging, a camera, graphics on the GPU, a security audit, review of every language by native speakers, and certification.

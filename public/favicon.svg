@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- The mark reduced to the horizon and the sun, drawn heavier so that it
+       holds at 16 and 32 px. The disc lands on whole pixels at both sizes. -->
+  <rect width="64" height="64" rx="14" fill="#0B0B0D"/>
+  <path d="M9 50.28A64 64 0 0 1 55 50.28" fill="none" stroke="#EDE9E0" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="24" cy="24" r="12" fill="#F2A73B"/>
+</svg>

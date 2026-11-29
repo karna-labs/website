@@ -1,0 +1,6 @@
+# Every crawler may read every page of the KARNA OS website.
+User-agent: *
+Allow: /
+
+# The build writes the sitemap's full address on the line below.
+Sitemap: __SITEMAP_URL__

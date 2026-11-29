@@ -1,0 +1,159 @@
+// The public roadmap: the project's eight phases, item by item. Each item
+// carries one status and one sentence on where it stands. The statuses match
+// docs/roadmap.md; change both together.
+
+import type { Status } from './status'
+
+export interface RoadmapItem {
+  name: string
+  status: Status
+  note: string
+}
+
+export interface RoadmapPhase {
+  id: string
+  number: string
+  name: string
+  summary: string
+  items: RoadmapItem[]
+}
+
+export const ROADMAP_INTRO =
+  'Read each row as a statement about today. Dates are not promised for any item. Phases 1 to 4 are largely implemented in the emulator, phase 5 is partly implemented, and phases 6 and 7 are planned.'
+
+export const ROADMAP: RoadmapPhase[] = [
+  {
+    id: 'foundation',
+    number: '0',
+    name: 'Foundation',
+    summary: 'The repository, its documents and the development environment.',
+    items: [
+      { name: 'Repository', status: 'implemented', note: 'One repository holds the services, apps, shared packages, image configuration, scripts and documents.' },
+      { name: 'Architecture', status: 'implemented', note: 'The layers described in the architecture documentation are built and run together.' },
+      { name: 'Development environment', status: 'implemented', note: 'The image builds in a container on an Apple Silicon Mac or directly on a Linux host, and runs in QEMU.' },
+      { name: 'Documentation', status: 'implemented', note: 'The repository documents the bus, apps, packages, confinement, the assistant and the design language.' },
+      { name: 'Governance', status: 'planned', note: 'No governance document, contribution guide or code of conduct exists yet.' },
+      { name: 'Licensing', status: 'planned', note: 'No licence has been chosen.' },
+    ],
+  },
+  {
+    id: 'boot',
+    number: '1',
+    name: 'Boot',
+    summary: 'From the kernel to a running system in the emulator.',
+    items: [
+      { name: 'ARM64', status: 'implemented', note: 'The image is built for ARM64 and runs on QEMU’s virt machine.' },
+      { name: 'Linux kernel', status: 'implemented', note: 'Linux 6.12.' },
+      { name: 'Buildroot', status: 'implemented', note: 'The image is built with Buildroot and the project’s external tree. Pinning Buildroot to a tag for repeatable builds is planned.' },
+      { name: 'QEMU', status: 'implemented', note: 'make run boots the image to the home screen.' },
+      { name: 'Custom init', status: 'implemented', note: 'karna-init is process 1 and starts and supervises every service.' },
+      { name: 'Basic file system', status: 'implemented', note: 'A read-only system partition and a separate data partition that is formatted on first boot.' },
+      { name: 'Basic networking', status: 'implemented', note: 'A wired network with DHCP in the emulator.' },
+    ],
+  },
+  {
+    id: 'system',
+    number: '2',
+    name: 'System',
+    summary: 'Services, permissions, storage and packages.',
+    items: [
+      { name: 'System services', status: 'implemented', note: 'System, settings, notifications, app manager, shared files and assistant, on one service bus.' },
+      { name: 'Security model', status: 'implemented', note: 'One Linux user per app, namespaces, no capabilities and a system-call filter.' },
+      { name: 'Permissions', status: 'implemented', note: 'Checked on every call; an installed app holds none until the person approves it in the Apps app.' },
+      { name: 'A permission prompt at first use', status: 'planned', note: 'An app is not yet prompted at the moment it first needs a permission.' },
+      { name: 'Storage', status: 'implemented', note: 'Private data per app, shared storage behind one service, and the hand-over of one chosen file to an app.' },
+      { name: 'Networking', status: 'implemented', note: 'An app has no network unless it holds the network permission. A network status service is planned.' },
+      { name: 'Logging', status: 'implemented', note: 'A system log and one log per app, kept in memory and lost on reboot.' },
+      { name: 'Package management', status: 'implemented', note: 'Signed .kpk packages install, update and uninstall on a running device.' },
+      { name: 'Installing a package file from the interface', status: 'in-development', note: 'The app manager’s side is being written; today packages arrive through the developer connection.' },
+      { name: 'App store', status: 'planned', note: 'An app to browse a catalogue, install and update.' },
+      { name: 'Resource limits for apps', status: 'planned', note: 'Memory, processor time and disk space are not limited.' },
+    ],
+  },
+  {
+    id: 'ui',
+    number: '3',
+    name: 'UI',
+    summary: 'Graphics, input and the interface a person sees.',
+    items: [
+      { name: 'Wayland', status: 'implemented', note: 'Apps are Wayland clients.' },
+      { name: 'Compositor', status: 'implemented', note: 'An interim compositor, Weston, with software rendering. The project’s own compositor is planned.' },
+      { name: 'Window management', status: 'implemented', note: 'One app at a time, full screen. An app switcher and a system-wide navigation layer are planned and need the project’s compositor.' },
+      { name: 'Touch input', status: 'implemented', note: 'A tablet-style pointer in the emulator, with a cursor. A touch screen comes with hardware and is planned.' },
+      { name: 'On-screen keyboard', status: 'implemented', note: 'English and the script of each of the system’s languages.' },
+      { name: 'Launcher', status: 'implemented', note: 'The home screen with its dial of apps, and an app drawer with search.' },
+      { name: 'Settings', status: 'implemented', note: 'Language, theme, time zone and clock format, applied system-wide and live.' },
+      { name: 'Notifications', status: 'implemented', note: 'A notifications service and a shade on the home screen.' },
+      { name: 'Lock screen', status: 'implemented', note: 'A PIN keeps a person out of the interface. It does not encrypt data.' },
+      { name: 'Languages', status: 'implemented', note: '23 languages. English and Kannada were written by the project; the other 21 are drafts awaiting review by native speakers.' },
+    ],
+  },
+  {
+    id: 'developer-platform',
+    number: '4',
+    name: 'Developer platform',
+    summary: 'What an app developer builds with.',
+    items: [
+      { name: 'SDK', status: 'implemented', note: 'karna_sdk, a Dart client for the bus, and karna_ui, the shared UI package.' },
+      { name: 'CLI', status: 'planned', note: 'There is no separate command-line tool for app developers. Build scripts and the on-device tools karna-pkg and karna-busctl exist.' },
+      { name: 'Application APIs', status: 'implemented', note: 'The methods of the system services, reached through the bus. The protocol is at version 0 and will change.' },
+      { name: 'Application packaging', status: 'implemented', note: 'Packages are signed with a publisher key and verified on the device.' },
+      { name: 'Developer documentation', status: 'implemented', note: 'The repository explains how to write, translate, test, build and install an app.' },
+      { name: 'Testing framework', status: 'implemented', note: 'make test runs every test that needs no device; make boot-test checks a booted image.' },
+      { name: 'Continuous integration', status: 'planned', note: 'Tests are run by hand.' },
+    ],
+  },
+  {
+    id: 'ai-os',
+    number: '5',
+    name: 'AI OS',
+    summary: 'The assistant as a system service, and what it may do.',
+    items: [
+      { name: 'AI runtime', status: 'implemented', note: 'The in.karna.assistant service runs an inference engine on the device.' },
+      { name: 'Local models', status: 'implemented', note: 'A small default model; any GGUF chat model can take its place.' },
+      { name: 'On-device inference', status: 'implemented', note: 'No question or answer leaves the device.' },
+      { name: 'AI permissions', status: 'implemented', note: 'The assistant acts through the bus under its own limited identity. It has three kinds of action: open an app, change the theme, change the language.' },
+      { name: 'Commands in Indian languages', status: 'implemented', note: 'Commands are understood in all 23 languages, from word lists that are drafts for nine of them.' },
+      { name: 'Conversation in Indian languages', status: 'planned', note: 'The model converses in English only.' },
+      { name: 'Voice', status: 'planned', note: 'Needs audio.' },
+      { name: 'Memory', status: 'planned', note: 'Only the last few messages of a conversation are kept.' },
+      { name: 'Context engine', status: 'planned', note: 'Not started.' },
+    ],
+  },
+  {
+    id: 'hardware',
+    number: '6',
+    name: 'Hardware',
+    summary: 'A real device under the system.',
+    items: [
+      { name: 'ARM64 reference board', status: 'planned', note: 'The system has only run in the emulator.' },
+      { name: 'Mobile hardware', status: 'planned', note: 'A phone with good mainline Linux support is to be chosen: display, touch, Wi-Fi, battery, then modem.' },
+      { name: 'Calls and messages', status: 'planned', note: 'In India calling needs VoLTE, which is the hardest part of mainline phone support.' },
+      { name: 'Camera', status: 'planned', note: 'No camera service or app.' },
+      { name: 'Audio', status: 'planned', note: 'No audio service; the device has no sound.' },
+      { name: 'Sensors', status: 'planned', note: 'Not started.' },
+      { name: 'GPU', status: 'planned', note: 'Graphics are rendered in software.' },
+      { name: 'Power management', status: 'planned', note: 'No battery handling.' },
+    ],
+  },
+  {
+    id: 'karna-device',
+    number: '7',
+    name: 'KARNA device',
+    summary: 'A phone that ships with the system.',
+    items: [
+      { name: 'Reference phone', status: 'planned', note: 'Follows hardware bring-up.' },
+      { name: 'Hardware partnerships', status: 'planned', note: 'Not started.' },
+      { name: 'Production builds', status: 'planned', note: 'Every image today is a development image with an open root console.' },
+      { name: 'OTA updates', status: 'planned', note: 'Signed system updates with A/B slots and rollback.' },
+      { name: 'Security updates', status: 'planned', note: 'There is no way yet to deliver an update to the system itself. A security audit is also planned.' },
+    ],
+  },
+]
+
+// Outside the phases: an idea, not a commitment.
+export const ROADMAP_RESEARCH: RoadmapItem = {
+  name: 'A microkernel or seL4-style foundation with capability-based security',
+  status: 'research',
+  note: 'An idea only. Nothing is built, designed in detail or scheduled.',
+}

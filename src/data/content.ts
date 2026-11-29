@@ -1,0 +1,182 @@
+// The words of the home page that are not a status list: positioning, the
+// reasons for the project, its principles and its philosophy.
+
+import type { Status } from './status'
+
+export const HERO = {
+  eyebrow: 'Early development · runs in an emulator today',
+  headline: 'A new operating system for an intelligent world.',
+  supporting: 'KARNA OS — an open-source, AI-native operating system built from the ground up.',
+  description:
+    'KARNA OS is an ambitious open-source operating system designed to bring privacy, intelligent computing, developer freedom and Indian-first experiences together in one platform.',
+  motto: 'Indian at heart. Open by design. Intelligent by default.',
+} as const
+
+export const TRUST_BADGES: string[] = [
+  'Open source',
+  'AI-native',
+  'Privacy-first',
+  'Non-Android',
+  'ARM64',
+  'India-first',
+]
+
+export const EARLY = {
+  title: 'KARNA OS — Early Development.',
+  text: 'KARNA OS is an early-stage open-source operating-system project. The platform is being built incrementally, starting with the core operating system, development environment and emulator.',
+  detail:
+    'What exists is a developer preview that runs in an emulator. It is not ready for public use: it has never run on a phone, it has no calls, messages, camera or sound, and nobody outside the project has reviewed its security or its translations.',
+} as const
+
+export const WHY = {
+  headline: 'The mobile OS shouldn’t just run apps. It should understand you.',
+  intro: 'Six things about mobile operating systems today led to this project.',
+  problems: [
+    'AI is treated as an application, not as part of the system.',
+    'People have limited control over their own data.',
+    'Operating systems are increasingly closed.',
+    'Platforms restrict what developers may build.',
+    'Local and offline intelligence is underused.',
+    'Indian languages and local computing needs deserve first-class treatment.',
+  ],
+  approach: 'The approach KARNA OS takes, side by side:',
+  comparison: [
+    { traditional: 'AI as an app', karna: 'AI as an OS capability' },
+    { traditional: 'Closed platform', karna: 'Open source' },
+    { traditional: 'Cloud-dependent intelligence', karna: 'Local-first intelligence' },
+    { traditional: 'Limited system transparency', karna: 'Transparent architecture' },
+    { traditional: 'Generic localization', karna: 'Indian-first design' },
+    { traditional: 'Application-centric', karna: 'Context-aware OS' },
+  ],
+  footnote:
+    'The right-hand column is the direction of the project. The status chips on this page say how much of each is built.',
+} as const
+
+export interface Principle {
+  name: string
+  text: string
+  today: string
+}
+
+export const PRINCIPLES: Principle[] = [
+  {
+    name: 'Open by Design',
+    text: 'The source, the architecture and the development process are meant to be accessible to the community.',
+    today: 'The source is being prepared for public release. The licence is not chosen yet.',
+  },
+  {
+    name: 'Privacy by Default',
+    text: 'User data stays under the user’s control.',
+    today: 'An installed app holds no permission, and has no network, until the person approves it.',
+  },
+  {
+    name: 'AI at the OS Layer',
+    text: 'KARNA AI interacts with the operating system through explicit, permission-controlled capabilities.',
+    today: 'The assistant is a system service with three permissions, checked on every call.',
+  },
+  {
+    name: 'Developer First',
+    text: 'Powerful APIs, documentation and tools.',
+    today: 'A Dart SDK, a shared UI package, build scripts and an emulated device exist.',
+  },
+  {
+    name: 'Indian First',
+    text: 'Indian languages, voice interfaces and local computing requirements as first-class citizens.',
+    today: 'The interface exists in 23 languages, 21 of them as drafts awaiting review. Voice is planned.',
+  },
+  {
+    name: 'Security First',
+    text: 'Sandboxing, capabilities, permission boundaries, secure updates and strong isolation.',
+    today: 'Every app is confined. Verified boot and signed system updates are planned.',
+  },
+]
+
+// What runs in the emulator, shown beside the screenshots. All implemented.
+export const RUNNING_TODAY: string[] = [
+  'An image built with Buildroot, with Linux kernel 6.12 for ARM64, booting in QEMU.',
+  'karna-init, the project’s own init, starting and supervising every service.',
+  'A service bus with a permission check on every call.',
+  'System services in Rust: system, settings, notifications, app manager, shared files, assistant.',
+  'A home screen, app drawer, notification shade, lock screen and eleven apps.',
+  'Signed app packages that install, update and uninstall on a running device.',
+  'An on-device assistant that opens apps and changes the theme or the language.',
+  'An automated test suite and a boot test of the built image.',
+]
+
+export const DESIGN_NOTE =
+  'The interface is drawn in the system’s own design language, Udaya: a sky, a sun and a ground. Karna was the son of the Sun.'
+
+export const BUILT_IN_PUBLIC = {
+  headline: 'Built in public.',
+  text: 'KARNA OS is open source. The goal is to build the platform transparently and allow developers around the world to participate.',
+  notYetPublic:
+    'The source is being prepared for public release. Until the repository opens, its address below does not answer, and issues and discussions are not yet available.',
+} as const
+
+export const CONTRIBUTION = {
+  headline: 'Every layer is open to contribution.',
+  text: 'You don’t need to build the entire OS to contribute.',
+  notYet:
+    'The contribution guide, code of conduct and issue templates are planned and will be published with the source. Until a licence is published, the terms under which a contribution would be accepted are not defined.',
+  areas: [
+    'Kernel',
+    'Boot',
+    'System services',
+    'Security',
+    'UI',
+    'SDK',
+    'Applications',
+    'AI',
+    'Voice',
+    'Indian languages',
+    'Documentation',
+    'Testing',
+    'Hardware',
+    'Developer tooling',
+  ],
+  workflow: ['Find an issue', 'Discuss', 'Fork', 'Build', 'Test', 'Pull request', 'Review', 'Merge'],
+} as const
+
+export const COMMUNITY = {
+  headline: 'A community-built operating system.',
+  text: 'No community channel exists yet. These are the channels the project intends to open; each appears here as a link once it is real.',
+} as const
+
+export const IDENTITY = {
+  headline: 'Built in India. Designed for everyone.',
+  line: 'From Bengaluru to the world.',
+  text: 'KARNA OS starts from the needs of people who use Indian languages every day, and it is meant for anyone who wants an operating system they can inspect.',
+  points: [
+    { name: 'Indian developers', text: 'The project begins in India and is written to be picked up by developers anywhere.' },
+    { name: 'Languages', text: 'English and the 22 scheduled languages of India in the interface. Two were written by the project; 21 are drafts awaiting review by native speakers.', status: 'implemented' as Status },
+    { name: 'Voice interfaces', text: 'Voice in Indian languages, once the device has sound.', status: 'planned' as Status },
+    { name: 'Localisation', text: 'A keyboard for the script of each of the system’s languages, and right-to-left layout for Urdu, Kashmiri and Sindhi.', status: 'implemented' as Status },
+    { name: 'Local AI in Indian languages', text: 'The model on the device converses in English only today. Conversation in Indian languages is planned; it needs a larger model, or one trained for these languages.', status: 'planned' as Status },
+    { name: 'Global collaboration', text: 'An open-source project, open to contributors from every country.' },
+  ],
+} as const
+
+export const PHILOSOPHY = [
+  { name: 'Transparency', text: 'Build in public.' },
+  { name: 'Freedom', text: 'Anyone may inspect and improve the platform.' },
+  { name: 'Collaboration', text: 'Contributors from around the world are welcome.' },
+  { name: 'Privacy', text: 'People should be able to understand how their device works.' },
+  { name: 'Long-term thinking', text: 'Build infrastructure rather than another app.' },
+] as const
+
+export const LICENCE = {
+  headline: 'Licence',
+  text: 'KARNA OS will use an open-source license selected by the project maintainers.',
+  pending: 'No licence has been chosen yet. This page will name it when one is.',
+} as const
+
+export const FINAL_CTA = {
+  line1: 'The next operating system won’t be built by one company.',
+  line2: 'Build it with us.',
+} as const
+
+export const FOOTER = {
+  line: 'KARNA OS is an open-source project built in public.',
+  privacy: 'This site makes no request to any third party: no analytics, no external fonts, no embeds.',
+  copyright: '© 2026 KARNA OS contributors',
+} as const
