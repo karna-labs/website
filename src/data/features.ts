@@ -162,7 +162,7 @@ export const FEATURES: Feature[] = [
         building('Installing a package file from the interface.'),
         planned('A separate command-line tool for app developers.'),
         planned('An app store.'),
-        planned('Continuous integration on the repository.'),
+        planned('Continuous integration on the repositories.'),
       ],
     },
   },

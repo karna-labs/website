@@ -1,17 +1,24 @@
 # Building KARNA OS
 
-This page covers the prerequisites, the build commands and how they relate, what the build produces, how to rebuild after a change, and how to run the tests.
+This page covers the prerequisites, where the commands are run, the build commands and how they relate, what the build produces, how to rebuild after a change, and how to run the tests.
 
 The build produces an image for the emulator (QEMU). Nothing has yet run on a phone, and there is no build for one.
 
 ## Prerequisites
 
-Clone the KARNA OS repository first:
+KARNA OS is kept in four repositories: `karna`, the main one, which holds `core` (the system and the SDK), `apps` (the eleven apps) and `website` as submodules. Clone the main repository with its submodules first. One command gets everything.
 
 ```bash
-git clone https://github.com/kajeevan025/karna-os.git
-cd karna-os
+git clone --recurse-submodules {{repo:main}}
 ```
+
+The clone is a folder named `karna`. The commands on this page are run from it.
+
+```bash
+cd karna
+```
+
+In a clone made without the submodules, `make setup` fetches them afterwards. It runs `git submodule update --init`.
 
 On macOS (Apple Silicon), install Colima, Docker and QEMU:
 
@@ -25,19 +32,41 @@ Start the container runtime:
 colima start --cpu 6 --memory 8 --disk 60
 ```
 
-Buildroot does not run on macOS and needs a case-sensitive file system, so on a Mac the image is built inside a Linux container (`tools/builder`). The apps are built in a second container that holds Flutter (`tools/flutter-builder`). Flutter is not installed on your machine.
+Buildroot does not run on macOS and needs a case-sensitive file system, so on a Mac the image is built inside a Linux container (`core/tools/builder`). The apps are built in a second container that holds Flutter (`core/tools/flutter-builder`). Flutter is not installed on your machine.
 
-> The scripts also call a few programs on the host itself. `scripts/build.sh` runs `ssh-keygen` and `cargo` once to create the developer keys, `make test` runs `cargo test`, and the scripts that drive the device use `ssh`, `python3` and `nc`. The Rust workspace in `services/` asks for Rust 1.82 or newer.
+> The scripts also call a few programs on the host itself. `core/scripts/build.sh` runs `ssh-keygen` and `cargo` once to create the developer keys, `make test` runs `cargo test`, and the scripts that drive the device use `ssh`, `python3` and `nc`. The Rust workspace in `core/services/` asks for Rust 1.82 or newer.
 
 ### The assistant's model (optional)
 
 ```bash
-./scripts/fetch-model.sh
+./core/scripts/fetch-model.sh
 ```
 
-This downloads the language model the assistant uses, about 470 MB, into `out/models`. The download resumes if it is interrupted. The next image build installs the model into the image.
+This downloads the language model the assistant uses, about 470 MB, into `core/out/models`. The download resumes if it is interrupted. The next image build installs the model into the image.
 
 Without it the build still succeeds and the image has no model, so the assistant cannot answer questions. The assistant service still recognises its three kinds of device command (open an app, change the theme, change the language), which are matched by rule without the model. See [ai.md](ai.md).
+
+## Where the commands are run
+
+The folder a clone makes:
+
+```text
+karna/           the main repository
+├── core/        the core repository: services, SDK packages, image, scripts, build containers
+│   ├── scripts/ the build, run and test scripts
+│   └── out/     everything the build writes; not tracked
+├── apps/        the apps repository: one folder for each app
+├── website/     the website repository
+└── Makefile     drives everything from the top
+```
+
+The `make` targets are run from the top folder, `karna`. Each one hands over to the Makefile of the core repository, which finds the apps in the folder beside it. The scripts are in `core/scripts/`; they find their own repository, so they work from any folder, and this page writes them as run from the top. The build writes its output into `core/out/`.
+
+| Command | What it does |
+|---|---|
+| `make help` | Lists every target. `make` by itself does the same. |
+| `make setup` | Fetches `core`, `apps` and `website` at the commits the main repository records. |
+| `make status` | Prints each repository's branch and commit, and whether it has uncommitted changes. |
 
 ## The build commands
 
@@ -49,25 +78,27 @@ make all
 
 | Command | What it does |
 |---|---|
-| `make apps` | Builds every app in `apps/` into `out/apps`, one bundle per app. |
-| `make image` | Builds the kernel and the root file system from the services and from the app builds that are in `out/apps`. |
+| `make apps` | Builds every app in `apps/` into `core/out/apps`, one bundle per app. |
+| `make image` | Builds the kernel and the root file system from the services and from the app builds that are in `core/out/apps`. |
 | `make all` | `make apps`, then `make image`. |
 
-The image packs whatever app builds are in `out/apps` at the time. It does not build the apps itself. After you change an app or a shared Dart package, build the apps again before the image, or use `make all`.
+The image packs whatever app builds are in `core/out/apps` at the time. It does not build the apps itself. After you change an app or a shared Dart package, build the apps again before the image, or use `make all`.
 
 The first `make image` downloads Buildroot and compiles a toolchain, LLVM and the kernel. Expect one to two hours. Later builds only rebuild what changed.
 
-The first build also creates two developer keys in `out/dev`, which is not tracked: an SSH key that lets `scripts/shell.sh` log in to images built on this machine, and a package key that signs the apps you install with `scripts/install-app.sh`. The public half of each is built into the image.
+The first build also creates two developer keys in `core/out/dev`, which is not tracked: an SSH key that lets `core/scripts/shell.sh` log in to images built on this machine, and a package key that signs the apps you install with `core/scripts/install-app.sh`. The public half of each is built into the image.
 
 ## What the build produces
 
+Everything is written under `core/out/`.
+
 | File | What it is |
 |---|---|
-| `out/images/Image` | The Linux kernel for ARM64 (12 MB). |
-| `out/images/rootfs.ext4` | The whole system as an ext4 image, mounted read-only (2 GB): services, apps, fonts, the assistant's model. |
-| `out/data.img` | The device's own data as an ext4 image (1 GB): settings, notes, shared files, installed apps. It is made on first run, not by the build, and is kept across rebuilds. |
-| `out/apps/<name>` | The build of one app, which the image build copies into the system. |
-| `out/packages/<name>.kpk` | A signed app package, written when you install an app with `scripts/install-app.sh`. |
+| `core/out/images/Image` | The Linux kernel for ARM64 (12 MB). |
+| `core/out/images/rootfs.ext4` | The whole system as an ext4 image, mounted read-only (2 GB): services, apps, fonts, the assistant's model. |
+| `core/out/data.img` | The device's own data as an ext4 image (1 GB): settings, notes, shared files, installed apps. It is made on first run, not by the build, and is kept across rebuilds. |
+| `core/out/apps/<name>` | The build of one app, which the image build copies into the system. |
+| `core/out/packages/<name>.kpk` | A signed app package, written when you install an app with `core/scripts/install-app.sh`. |
 
 An app package is a `.kpk` file: a signed archive of the app's manifest and program, about 21 MB. There is no single installer file. For a phone the same content would be repackaged as the partition images its bootloader expects; that is **Planned**.
 
@@ -75,41 +106,43 @@ An app package is a `.kpk` file: a signed archive of the app's manifest and prog
 
 | You changed | Run |
 |---|---|
-| A system service (`services/`) | `make image` |
-| An app (`apps/`) or a shared Dart package (`packages/`) | `make all` |
-| One app, with the device running | `./scripts/install-app.sh <name>` |
+| A system service (`core/services/`) | `make image` |
+| An app (`apps/`) or a shared Dart package (`core/packages/`) | `make all` |
+| One app, with the device running | `./core/scripts/install-app.sh <name>` |
 
-`./scripts/install-app.sh <name>` builds one app, signs it and installs or updates it on the running device without rebuilding the image. See [run-qemu.md](run-qemu.md#driving-the-device-from-scripts).
+`./core/scripts/install-app.sh <name>` builds one app, signs it and installs or updates it on the running device without rebuilding the image. See [run-qemu.md](run-qemu.md#driving-the-device-from-scripts).
 
 To build one app without installing it:
 
 ```bash
-./scripts/build-app.sh karna_notes
+./core/scripts/build-app.sh karna_notes
 ```
+
+[contributing.md](contributing.md#which-repository-a-change-belongs-in) says which repository a change belongs in. The app guide, `core/docs/apps.md`, describes how an app is written, translated, tested and built.
 
 ## Troubleshooting
 
 After changing toolchain options, discard the build output and build from scratch. Downloads are kept.
 
 ```bash
-./scripts/build.sh clean
+./core/scripts/build.sh clean
 ```
 
 If a package fails because a library it uses was built before one of that library's optional dependencies was added, rebuild that library. Replace `<package>` with the library's Buildroot package name:
 
 ```bash
-./scripts/build.sh <package>-dirclean
+./core/scripts/build.sh <package>-dirclean
 ```
 
 If a script reports `docker not found`, the container runtime is not installed or not started. See [Prerequisites](#prerequisites).
 
 ## Building on a Linux host
 
-On a Linux host, `make image` builds directly without a container. Build state (Buildroot, its downloads and its output) is kept in `.work` inside the repository unless you set `KARNA_WORK` to another directory. That directory must be on a case-sensitive file system.
+On a Linux host, `make image` builds directly without a container. Build state (Buildroot, its downloads and its output) is kept in `core/.work`, inside the core repository's folder, unless you set `KARNA_WORK` to another directory. That directory must be on a case-sensitive file system.
 
 `make apps` uses the Flutter container on every host, so Docker is still needed.
 
-`tools/builder/Dockerfile` lists the packages the build container installs on Debian 12. A Linux host that builds directly needs the same tools.
+`core/tools/builder/Dockerfile` lists the packages the build container installs on Debian 12. A Linux host that builds directly needs the same tools.
 
 ## Tests
 
@@ -129,11 +162,11 @@ This runs everything that does not need a running device:
 It lists what failed at the end and exits non-zero if anything did. To run one half:
 
 ```bash
-./scripts/test.sh rust
+./core/scripts/test.sh rust
 ```
 
 ```bash
-./scripts/test.sh dart
+./core/scripts/test.sh dart
 ```
 
 ### `make boot-test`
@@ -142,7 +175,7 @@ It lists what failed at the end and exits non-zero if anything did. To run one h
 make boot-test
 ```
 
-This boots the built image in QEMU on a blank data disk of its own (`out/boot-test-data.img`), so it never touches your device's data and also exercises the first boot. It needs the image and the apps to be built, and no other virtual device running.
+This boots the built image in QEMU on a blank data disk of its own (`core/out/boot-test-data.img`), so it never touches your device's data and also exercises the first boot. It needs the image and the apps to be built, and no other virtual device running.
 
 It checks the running system:
 
@@ -157,7 +190,7 @@ It checks the running system:
 - a signed update installs and a tampered package is refused;
 - the device powers off cleanly.
 
-Continuous integration on the repository is **Planned**. Today both commands are run by hand.
+Continuous integration on the repositories is **Planned**. Today both commands are run by hand.
 
 ## Next
 

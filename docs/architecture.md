@@ -1,6 +1,6 @@
 # Architecture
 
-This page describes how KARNA OS is put together today, layer by layer, then what is planned, the long-term research direction, and how the repository is laid out.
+This page describes how KARNA OS is put together today, layer by layer, then what is planned, the long-term research direction, and how the repositories are laid out.
 
 Everything described under "The layers today" is **Implemented**: it runs in the emulator (QEMU). Nothing has yet run on a phone. The architecture will change as the project grows; where a part is interim, this page says so.
 
@@ -192,33 +192,56 @@ Whether such a foundation is practical for this project is an open question. No 
 
 ## Repository layout
 
-The KARNA OS repository as it is:
+KARNA OS is kept in four repositories.
+
+| Repository | What it holds |
+|---|---|
+| `karna` | The main repository. It ties the others together: the versions of them that work together, the documents of the project as a whole, the roadmap, and a Makefile that drives everything from the top. |
+| `core` | The core of the system: the image build, the init, the service bus, the system services, the SDK that apps are built on, the build, run and test scripts, and the technical documents. |
+| `apps` | The eleven apps, one Flutter project each, with their translations. |
+| `website` | This website and its documentation pages. |
+
+The main repository holds the other three as submodules, each at the commit that is known to work with the rest. A clone of it made with its submodules ([build.md](build.md#prerequisites)) lays them out as they are:
 
 ```text
-services/
-  karna-init/            PID 1: early mounts, service supervisor, shutdown; also karnactl
-  karna-bus/             the broker karna-busd, a Rust client, karna-busctl
-  karna-system/          in.karna.system
-  karna-apps/            in.karna.apps: the app manager and the confinement launcher
-  karna-settings/        in.karna.settings
-  karna-pkg/             the .kpk package format and the karna-pkg tool
-  karna-notifications/   in.karna.notifications
-  karna-assistant/       in.karna.assistant
-  karna-files/           in.karna.files
-  vendor/                third-party Rust crates, vendored so the image builds offline
-packages/
-  karna_sdk/             Dart client for the bus
-  karna_ui/              shared theme, layout, keyboard and translation lookup
-apps/                    the apps, one Flutter project each
-br2-external/            Buildroot external tree: packages, image configuration, root file system overlay
-scripts/                 build, run, test and drive the device
-tools/                   the image build container and the Flutter build container
-docs/                    the bus, apps, packages, security, assistant, design, roadmap
+karna/                     the main repository
+  core/                    the core repository
+    services/
+      karna-init/            PID 1: early mounts, service supervisor, shutdown; also karnactl
+      karna-bus/             the broker karna-busd, a Rust client, karna-busctl
+      karna-system/          in.karna.system
+      karna-apps/            in.karna.apps: the app manager and the confinement launcher
+      karna-settings/        in.karna.settings
+      karna-pkg/             the .kpk package format and the karna-pkg tool
+      karna-notifications/   in.karna.notifications
+      karna-assistant/       in.karna.assistant
+      karna-files/           in.karna.files
+      vendor/                third-party Rust crates, vendored so the image builds offline
+    packages/
+      karna_sdk/             Dart client for the bus
+      karna_ui/              shared theme, layout, keyboard and translation lookup
+    br2-external/          Buildroot external tree: packages, image configuration, root file system overlay
+    scripts/               build, run, test and drive the device
+    tools/                 the image build container and the Flutter build container
+    docs/                  the bus, apps, packages, security, assistant, design
+    out/                   what the build writes; not tracked
+  apps/                    the apps repository: one Flutter project for each app
+    karna_home/              the home screen
+    karna_settings/  karna_notes/  karna_clock/  karna_calculator/  karna_calendar/
+    karna_contacts/  karna_files/  karna_gallery/  karna_manager/  karna_assistant/
+  website/                 the website repository: this site and these pages
+  docs/                    the roadmap, how the project is run, how the repositories fit together
+  scripts/                 status.sh and foreach.sh, for working across the repositories
+  Makefile                 drives everything from the top
 ```
+
+The apps are built against the two packages in `core/packages/`, with the scripts in `core/scripts/`, so the apps repository needs the core repository beside it. The core repository builds and tests by itself, and packs the app builds it is given into the image. The website needs neither. The app guide, which says how an app is written, translated, tested and built, is `core/docs/apps.md`.
+
+Two more repositories are **Planned**: `ide`, an IDE for building apps, and `tools`, other tools for app developers. Neither exists yet.
 
 ### Proposed long-term layout
 
-> **Proposed.** The repository is not organised this way. This is a possible layout for a later stage, when the project has parts that do not exist yet.
+> **Proposed.** The project is organised as several repositories, and this proposal describes how the parts might be arranged inside them as they grow. Nothing is organised this way today: it is a possible layout for a later stage, when the project has parts that do not exist yet.
 
 ```text
 kernel/

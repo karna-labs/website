@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, test } from 'node:test'
-import { makeProject } from './helpers.mjs'
+import { GITHUB_WITH_ORGANIZATION, PROJECT_PAGE, makeProject } from './helpers.mjs'
 
 const projects = []
 function project(options) {
@@ -89,16 +89,16 @@ test('writes the sitemap for a site at the root of its domain', () => {
 })
 
 test('writes the sitemap for a project page under a base path', () => {
-  const site = project({ base: '/karna-os/', siteUrl: 'https://kajeevan025.github.io/karna-os' })
+  const site = project(PROJECT_PAGE)
   const result = site.postbuild()
   assert.equal(result.status, 0, result.output)
   assert.deepEqual(sitemapAddresses(site), [
-    'https://kajeevan025.github.io/karna-os/',
-    'https://kajeevan025.github.io/karna-os/docs/',
-    'https://kajeevan025.github.io/karna-os/docs/build/',
-    'https://kajeevan025.github.io/karna-os/docs/getting-started/',
+    'https://karna-fixture.github.io/website/',
+    'https://karna-fixture.github.io/website/docs/',
+    'https://karna-fixture.github.io/website/docs/build/',
+    'https://karna-fixture.github.io/website/docs/getting-started/',
   ])
-  assert.match(site.read('dist/robots.txt'), /^Sitemap: https:\/\/kajeevan025\.github\.io\/karna-os\/sitemap\.xml$/m)
+  assert.match(site.read('dist/robots.txt'), /^Sitemap: https:\/\/karna-fixture\.github\.io\/website\/sitemap\.xml$/m)
   assert.doesNotMatch(result.stdout, /note:/)
 })
 
@@ -109,10 +109,10 @@ test('uses the configured website when SITE_URL is not set, and accepts a traili
 })
 
 test('says so when the address and the base path do not agree', () => {
-  const site = project({ base: '/karna-os/', siteUrl: 'https://karnaos.io' })
+  const site = project({ base: '/website/', siteUrl: 'https://karnaos.io' })
   const result = site.postbuild()
   assert.equal(result.status, 0, result.output)
-  assert.match(result.stdout, /note: SITE_URL \(https:\/\/karnaos\.io\) has the path "\/" but BASE_PATH is "\/karna-os\/"/)
+  assert.match(result.stdout, /note: SITE_URL \(https:\/\/karnaos\.io\) has the path "\/" but BASE_PATH is "\/website\/"/)
 })
 
 test('writes no CNAME while the custom domain is not active', () => {
@@ -219,6 +219,34 @@ test('fails when the configuration has values the build cannot use', () => {
   assert.equal(result.status, 1)
   assert.match(result.stderr, /"customDomain" must be a domain name/)
   assert.ok(!existsSync(join(site.dist, 'CNAME')))
+})
+
+test('accepts a configuration with no organisation and one that names it', () => {
+  const without = project()
+  assert.equal(without.postbuild().status, 0)
+
+  const withOne = project({ config: { github: GITHUB_WITH_ORGANIZATION } })
+  const result = withOne.postbuild()
+  assert.equal(result.status, 0, result.output)
+})
+
+test('fails when the GitHub part of the configuration cannot be used', () => {
+  const repositories = GITHUB_WITH_ORGANIZATION.repositories
+  const cases = [
+    [{ organization: 'https://github.com/karna-fixture', repositories, sourcePublic: false }, /"github\.organization" must be null, or the name of the organisation/],
+    [{ organization: '', repositories, sourcePublic: false }, /"github\.organization" must be null, or the name of the organisation/],
+    [{ organization: null, repositories: { ...repositories, core: 'karna-fixture/core' }, sourcePublic: false }, /"github\.repositories\.core" must be the name of a repository by itself/],
+    [{ organization: null, repositories: { main: 'karna' }, sourcePublic: false }, /"github\.repositories\.website" must be the name of a repository by itself/],
+    [{ organization: null, repositories, sourcePublic: true }, /"github\.sourcePublic" cannot be true while "github\.organization" is null/],
+    [{ repository: 'https://github.com/karna-fixture/karna', sourcePublic: false }, /"github\.organization" must be null, or the name of the organisation/],
+  ]
+  for (const [github, message] of cases) {
+    const site = project({ config: { github } })
+    const result = site.postbuild()
+    assert.equal(result.status, 1, JSON.stringify(github))
+    assert.match(result.stderr, /^postbuild: The configuration has values the build cannot use/)
+    assert.match(result.stderr, message)
+  }
 })
 
 test('fails on a base path or an address that is not usable', () => {

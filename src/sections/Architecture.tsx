@@ -7,7 +7,9 @@ import {
   ARCHITECTURE_NOTE,
   LAYERS,
   PROPOSED_LAYOUT,
+  PROPOSED_LAYOUT_NOTE,
   REPOSITORY_LAYOUT,
+  REPOSITORY_LAYOUT_NOTE,
   RESEARCH_NOTE,
   RESEARCH_STACK,
   type Layer,
@@ -61,11 +63,14 @@ function LayerRow({ layer, index }: { layer: Layer; index: number }) {
   )
 }
 
+// How far each level of a tree is set in from the one above it.
+const TREE_INDENT = ['', 'pl-5', 'pl-10'] as const
+
 function Tree({ entries }: { entries: TreeEntry[] }) {
   return (
     <ul className="font-mono text-[0.76rem] leading-[1.9]">
       {entries.map((entry, index) => (
-        <li key={`${entry.path}-${index}`} className={`flex gap-4 ${entry.depth === 1 ? 'pl-5' : ''}`}>
+        <li key={`${entry.path}-${index}`} className={`flex gap-4 ${TREE_INDENT[entry.depth]}`}>
           <span className={`shrink-0 whitespace-nowrap ${entry.depth === 0 ? 'text-ink' : 'text-ink-2'}`}>{entry.path}</span>
           {entry.detail && <span className="hidden min-w-0 text-ink-3 sm:inline">{entry.detail}</span>}
         </li>
@@ -120,22 +125,21 @@ export function Architecture() {
         <Reveal className="lg:col-span-8">
           <div className="grid h-full gap-6 sm:grid-cols-5">
             <div className="card p-6 sm:col-span-3">
-              <h3 className="label">The repository today</h3>
+              <h3 className="label">The repositories today</h3>
               <div className="mt-5">
                 <Tree entries={REPOSITORY_LAYOUT} />
               </div>
+              <p className="mt-5 text-[0.82rem] leading-normal text-ink-3">{REPOSITORY_LAYOUT_NOTE}</p>
             </div>
             <div className="rounded-[0.65rem] border border-dashed border-line-strong p-6 sm:col-span-2">
               <h3 className="label flex flex-wrap items-center gap-2">
                 Proposed
-                <span className="normal-case tracking-normal text-ink-3">long-term layout</span>
+                <span className="normal-case tracking-normal text-ink-3">long-term arrangement</span>
               </h3>
               <div className="mt-5">
                 <Tree entries={PROPOSED_LAYOUT} />
               </div>
-              <p className="mt-5 text-[0.82rem] leading-normal text-ink-3">
-                The repository is not organised this way. It is a possible layout for a later stage.
-              </p>
+              <p className="mt-5 text-[0.82rem] leading-normal text-ink-3">{PROPOSED_LAYOUT_NOTE}</p>
             </div>
           </div>
         </Reveal>

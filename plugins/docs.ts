@@ -11,6 +11,11 @@
 // In a build, each page's HTML is written to the output as a file of its own
 // (assets/doc-<slug>-<hash>.html) and fetched when the page is opened. While
 // developing, it is served as a module (virtual:docs/page/<slug>) instead.
+//
+// A page names a repository's address with a token such as {{repo:main}}.
+// The tokens are replaced before the Markdown is parsed, from the
+// organisation and the repositories in site.config.json; repo-tokens.mjs
+// describes how.
 
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -18,6 +23,8 @@ import { basename, join, resolve } from 'node:path'
 import hljs from 'highlight.js'
 import MarkdownIt from 'markdown-it'
 import type { Plugin, ResolvedConfig } from 'vite'
+import { repositoryAddresses, type GithubNames, type RepositoryAddresses } from '../scripts/lib/github.mjs'
+import { substituteRepositoryTokens } from './repo-tokens.mjs'
 
 export interface DocHeading {
   id: string
@@ -52,6 +59,9 @@ const DETAILS_ID = 'virtual:docs/details'
 const LOADERS_ID = 'virtual:docs/loaders'
 const PAGE_PREFIX = 'virtual:docs/page/'
 const RESOLVED = '\0'
+
+// The configuration, in the project folder.
+const CONFIG_FILE = 'site.config.json'
 
 const STATUS_CLASS: Record<string, string> = {
   implemented: 'implemented',
@@ -264,24 +274,35 @@ function brokenAnchors(docs: Map<string, RenderedDoc>, base: string): string[] {
   return broken
 }
 
-// Reads and renders every page in a docs folder.
-function renderDocs(docsDir: string, base: string): Map<string, RenderedDoc> {
+// The address of each of the project's repositories, from the configuration
+// in the project folder, or null while it names no organisation.
+function readRepositoryAddresses(root: string): RepositoryAddresses | null {
+  const config = JSON.parse(readFileSync(resolve(root, CONFIG_FILE), 'utf8')) as { github: GithubNames }
+  return repositoryAddresses(config.github)
+}
+
+// Reads and renders every page in the project's docs folder.
+function renderDocs(root: string, base: string): Map<string, RenderedDoc> {
+  const docsDir = resolve(root, 'docs')
+  const addresses = readRepositoryAddresses(root)
   const slugs = listSlugs(docsDir)
-  const sources = new Map(slugs.map((slug) => [slug, readFileSync(join(docsDir, `${slug}.md`), 'utf8')]))
+  const sources = new Map(
+    slugs.map((slug) => [slug, substituteRepositoryTokens(readFileSync(join(docsDir, `${slug}.md`), 'utf8'), addresses)]),
+  )
   const titles = new Map(slugs.map((slug) => [slug, readTitle(sources.get(slug) ?? '', slug)]))
   return new Map(slugs.map((slug) => [slug, renderDoc(slug, sources.get(slug) ?? '', titles, base)]))
 }
 
 /** The slug, title and first paragraph of every page in the project's docs folder. */
 export function listDocPages(root: string, base: string): { slug: string; title: string; summary: string }[] {
-  return [...renderDocs(resolve(root, 'docs'), base).values()].map(({ slug, title, summary }) => ({ slug, title, summary }))
+  return [...renderDocs(root, base).values()].map(({ slug, title, summary }) => ({ slug, title, summary }))
 }
 
 export function docsPlugin(): Plugin {
   let config: ResolvedConfig
   let docsDir = ''
 
-  const renderAll = (): Map<string, RenderedDoc> => renderDocs(docsDir, config.base)
+  const renderAll = (): Map<string, RenderedDoc> => renderDocs(config.root, config.base)
 
   return {
     name: 'karna-docs',
@@ -301,6 +322,8 @@ export function docsPlugin(): Plugin {
       const name = id.slice(RESOLVED.length)
       const docs = renderAll()
       for (const slug of docs.keys()) this.addWatchFile(join(docsDir, `${slug}.md`))
+      // The pages carry the repositories' addresses, which the configuration decides.
+      this.addWatchFile(resolve(config.root, CONFIG_FILE))
 
       if (name === INDEX_ID) {
         const entries: DocEntry[] = [...docs.values()].map(({ slug, title, headings }) => ({

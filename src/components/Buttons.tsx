@@ -54,6 +54,21 @@ export function ConfiguredButton({ url, variant, children }: ButtonProps & { url
   )
 }
 
+/** What is shown where a button to GitHub would be, while the repositories have no address. */
+export function SourcePending() {
+  return <span className="source-pending">Source: opening soon</span>
+}
+
+/** A button to an address on GitHub, or the quiet "opening soon" chip while that address cannot be formed. */
+export function SourceButton({ url, variant = 'secondary', children }: ButtonProps & { url: string | null }) {
+  if (url === null) return <SourcePending />
+  return (
+    <OutButton url={url} variant={variant}>
+      {children}
+    </OutButton>
+  )
+}
+
 /**
  * A button to a documentation page. If the page does not exist it goes to
  * `fallback`, a section of the home page, or is shown as planned.

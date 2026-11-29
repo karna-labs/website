@@ -6,6 +6,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { githubProblems, organizationAddress } from './github.mjs'
 
 // The project folder when none is given: the folder that holds `scripts/`.
 const DEFAULT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -71,10 +72,7 @@ export function loadConfig(root) {
   if ((domainNeeded || domainGiven) && !(typeof config.customDomain === 'string' && HOST_NAME.test(config.customDomain))) {
     wrong.push('"customDomain" must be a domain name such as "karnaos.io", with no scheme and no path')
   }
-  const repository = config.github?.repository
-  if (!isWebAddress(repository) || !/^\/[^/]+\/[^/]+$/.test(new URL(repository).pathname.replace(/\/+$/, ''))) {
-    wrong.push('"github.repository" must be the address of a repository, such as "https://github.com/owner/name"')
-  }
+  wrong.push(...githubProblems(config.github))
   if (wrong.length > 0) {
     throw new SiteError(`The configuration has values the build cannot use (${file}):\n  - ${wrong.join('\n  - ')}`)
   }
@@ -98,15 +96,15 @@ export function normaliseBase(raw) {
   if (inner === '') return '/'
   const segments = inner.split('/')
   if (segments.some((segment) => !/^[A-Za-z0-9._~-]+$/.test(segment) || segment === '.' || segment === '..')) {
-    throw new SiteError(`BASE_PATH is "${raw}", which is not a path such as "/" or "/karna-os/".`)
+    throw new SiteError(`BASE_PATH is "${raw}", which is not a path such as "/" or "/website/".`)
   }
   return `/${inner}/`
 }
 
 // The full address the site is published at, without a trailing slash. For a
 // project page it includes the repository name, as in
-// "https://owner.github.io/karna-os". SITE_URL sets it; without it the
-// configured website address is used.
+// "https://<organization>.github.io/website". SITE_URL sets it; without it
+// the configured website address is used.
 export function resolveSiteUrl(env, config) {
   const fromEnv = (env.SITE_URL ?? '').trim()
   const raw = fromEnv || config.website
@@ -196,6 +194,9 @@ export function loadSite(options, env = process.env) {
     routes,
     notes,
     sitemapUrl: `${siteUrl}/sitemap.xml`,
+    // The address of the project's organisation on GitHub, or null while
+    // none is configured.
+    organization: organizationAddress(config.github),
     customDomain: config.customDomainActive ? config.customDomain : null,
   }
 }

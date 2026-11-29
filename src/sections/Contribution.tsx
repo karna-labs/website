@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react'
 import { ConfiguredButton, DocButton } from '../components/Buttons'
 import { Reveal } from '../components/Reveal'
 import { Section } from '../components/Section'
+import { StatusChip } from '../components/StatusChip'
 import { KARNA_LINKS } from '../data/config'
 import { CONTRIBUTION } from '../data/content'
 
@@ -13,8 +14,17 @@ export function Contribution() {
           <h3 className="label">Areas</h3>
           <ul className="mt-5 flex flex-wrap gap-2">
             {CONTRIBUTION.areas.map((area) => (
-              <li key={area} className="rounded-md border border-line-strong px-3 py-1.5 text-[0.88rem]">
-                {area}
+              <li
+                key={area.name}
+                className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-md border border-line-strong px-3 py-1.5 text-[0.88rem]"
+              >
+                {area.name}
+                {area.planned !== undefined && (
+                  <>
+                    <span className="text-ink-2">{area.planned}</span>
+                    <StatusChip status="planned" />
+                  </>
+                )}
               </li>
             ))}
           </ul>

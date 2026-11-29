@@ -3,7 +3,7 @@ import { DocButton } from '../components/Buttons'
 import { Reveal } from '../components/Reveal'
 import { Section } from '../components/Section'
 import { Prompt, Terminal, TerminalFrame } from '../components/Terminal'
-import { KARNA_LINKS, SOURCE_PUBLIC } from '../data/config'
+import { KARNA_CONFIG, KARNA_LINKS, SOURCE_PUBLIC } from '../data/config'
 import { BOOT_LINES, DEVELOPERS, RUN_COMMAND, TEST_LINES, buildLines } from '../data/developers'
 
 // The run block: the command is typed once when the block scrolls into view,
@@ -65,10 +65,18 @@ export function Developers() {
         <Reveal className="min-w-0">
           <h3 className="text-[1.3rem]">Build</h3>
           <div className="mt-5">
-            <Terminal title="terminal" lines={buildLines(KARNA_LINKS.clone)} copyWhat="the build commands" />
+            <Terminal
+              title="terminal"
+              lines={buildLines(KARNA_LINKS.repository, KARNA_CONFIG.github.repositories.main)}
+              copyWhat="the build commands"
+            />
           </div>
           <p className="mt-5 text-[0.92rem] text-ink-2">{DEVELOPERS.buildNote}</p>
-          {!SOURCE_PUBLIC && <p className="mt-3 text-[0.86rem] text-ink-3">{DEVELOPERS.privateNote}</p>}
+          {!SOURCE_PUBLIC && (
+            <p className="mt-3 text-[0.86rem] text-ink-3">
+              {KARNA_LINKS.repository === null ? DEVELOPERS.noAddressNote : DEVELOPERS.privateNote}
+            </p>
+          )}
         </Reveal>
 
         <Reveal className="min-w-0">

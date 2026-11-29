@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import { REPOSITORY, makeProject, shellHtml } from './helpers.mjs'
+import { GITHUB_WITH_ORGANIZATION, ORGANIZATION_URL, PROJECT_PAGE, REPOSITORY, makeProject, shellHtml } from './helpers.mjs'
 
 const projects = []
 
@@ -51,7 +51,7 @@ test('passes on a good build at the root of a domain', () => {
 })
 
 test('passes on a good build under a base path', () => {
-  const site = builtProject({ base: '/karna-os/', siteUrl: 'https://kajeevan025.github.io/karna-os' })
+  const site = builtProject(PROJECT_PAGE)
   assertPasses(site)
 })
 
@@ -87,8 +87,8 @@ test('finds a sitemap that does not list exactly the routes', () => {
 
 test('finds a sitemap built for another address', () => {
   const site = builtProject()
-  assertFails(site, /does not list https:\/\/kajeevan025\.github\.io\/karna-os\/docs\//, {
-    env: { BASE_PATH: '/karna-os/', SITE_URL: 'https://kajeevan025.github.io/karna-os' },
+  assertFails(site, /does not list https:\/\/karna-fixture\.github\.io\/website\/docs\//, {
+    env: { BASE_PATH: PROJECT_PAGE.base, SITE_URL: PROJECT_PAGE.siteUrl },
   })
 })
 
@@ -143,14 +143,10 @@ test('does not take a path of the device for a path of the site', () => {
 })
 
 test('finds a link that leaves out the base path', () => {
-  const site = builtProject({ base: '/karna-os/', siteUrl: 'https://kajeevan025.github.io/karna-os' })
-  const html = shellHtml({
-    base: '/karna-os/',
-    siteUrl: 'https://kajeevan025.github.io/karna-os',
-    head: '<link rel="preload" href="/assets/app.css" as="style" />',
-  })
+  const site = builtProject(PROJECT_PAGE)
+  const html = shellHtml({ ...PROJECT_PAGE, head: '<link rel="preload" href="/assets/app.css" as="style" />' })
   writeEveryPage(site, html)
-  assertFails(site, /<link href> "\/assets\/app\.css" does not start with the base path "\/karna-os\/"/)
+  assertFails(site, /<link href> "\/assets\/app\.css" does not start with the base path "\/website\/"/)
 })
 
 test('finds a link to an anchor that the page does not have', () => {
@@ -202,13 +198,11 @@ test('finds a third-party host in a page, a style sheet and a script', () => {
   assert.match(result.stderr, /assets\/chunk\.js: refers to the third-party host stats\.tracker\.net \(https:\/\/stats\.tracker\.net\/collect\)/)
 })
 
-test('allows the configured repository, the site itself and the identifier hosts', () => {
+test('allows the site itself and the identifier hosts', () => {
   const site = builtProject()
   site.write(
     'dist/assets/chunk.js',
     [
-      `export const clone="${REPOSITORY}.git";`,
-      `export const issues="${REPOSITORY}/issues/new";`,
       'export const home="https://karnaos.io/docs/";',
       'export const names=["http://www.w3.org/1999/xlink","https://schema.org","https://ogp.me/ns#","http://www.sitemaps.org/schemas/sitemap/0.9"];',
     ].join(''),
@@ -236,13 +230,68 @@ test('allows a link that is set in the configuration, and only that address', ()
   assertFails(site, /assets\/chunk\.js: refers to the third-party host matrix\.to/)
 })
 
-test('finds a GitHub address outside the configured repository', () => {
+test('allows every address under the configured organisation', () => {
+  const site = builtProject({ config: { github: GITHUB_WITH_ORGANIZATION } })
+  site.write(
+    'dist/assets/chunk.js',
+    [
+      `export const organization="${ORGANIZATION_URL}";`,
+      `export const clone="git clone --recurse-submodules ${REPOSITORY}";`,
+      `export const git="${REPOSITORY}.git";`,
+      `export const issues="${ORGANIZATION_URL}/core/issues/new";`,
+      `export const guide="${ORGANIZATION_URL.replace('karna-fixture', 'Karna-Fixture')}/karna/blob/main/CONTRIBUTING.md";`,
+      `export const apps="${ORGANIZATION_URL}/apps";`,
+      `export const website="${ORGANIZATION_URL}/website";`,
+    ].join(''),
+  )
+  assertPasses(site)
+})
+
+test('finds a GitHub address outside the configured organisation', () => {
+  const site = builtProject({ config: { github: GITHUB_WITH_ORGANIZATION } })
+  site.write(
+    'dist/assets/chunk.js',
+    [
+      'export const other="https://github.com/another-owner/karna";',
+      // A name that only begins with the organisation's is another owner.
+      `export const alike="${ORGANIZATION_URL}-extras/karna";`,
+      'export const root="https://github.com/";',
+      `export const plain="${REPOSITORY.replace('https:', 'http:')}";`,
+    ].join(''),
+  )
+  const result = assertFails(
+    site,
+    /assets\/chunk\.js: links to https:\/\/github\.com\/another-owner\/karna, which is on github\.com but not under the configured organisation \(https:\/\/github\.com\/karna-fixture\/\)/,
+  )
+  assert.match(result.stderr, /links to https:\/\/github\.com\/karna-fixture-extras\/karna, which is on github\.com but not under/)
+  assert.match(result.stderr, /links to https:\/\/github\.com\/, which is on github\.com but not under/)
+  assert.match(result.stderr, /links to http:\/\/github\.com\/karna-fixture\/karna, which is on github\.com but not under/)
+})
+
+test('finds any GitHub address while no organisation is configured', () => {
   const site = builtProject()
-  site.write('dist/assets/chunk.js', 'export const other="https://github.com/kajeevan025/karna-os-extras";')
+  site.write('dist/assets/chunk.js', `export const repository="${REPOSITORY}";`)
   assertFails(
     site,
-    /assets\/chunk\.js: links to https:\/\/github\.com\/kajeevan025\/karna-os-extras, which is on github\.com but not under the configured repository/,
+    /assets\/chunk\.js: links to https:\/\/github\.com\/karna-fixture\/karna, but no github\.com address may be shipped while "github\.organization" in site\.config\.json is null/,
   )
+
+  const html = shellHtml({ body: '<div id="root"></div><a href="https://github.com/">GitHub</a>' })
+  site.write('dist/assets/chunk.js', 'export default 1;')
+  writeEveryPage(site, html)
+  assertFails(site, /index\.html.*: links to https:\/\/github\.com\/, but no github\.com address may be shipped/)
+})
+
+test('holds a link set in the configuration to the organisation rule when it is on GitHub', () => {
+  const inside = `${ORGANIZATION_URL}/karna/blob/main/CONTRIBUTING.md`
+  const outside = 'https://github.com/orgs/another-owner/discussions'
+  const documents = { contributing: inside, codeOfConduct: null, securityPolicy: null, goodFirstIssues: null, discussions: outside }
+  const site = builtProject({ config: { github: GITHUB_WITH_ORGANIZATION, documents } })
+  site.write('dist/assets/chunk.js', `export const guide="${inside}";`)
+  assertPasses(site)
+
+  site.write('dist/assets/chunk.js', `export const discussions="${outside}";`)
+  assertFails(site, /links to https:\/\/github\.com\/orgs\/another-owner\/discussions, which is on github\.com but not under the configured organisation/)
 })
 
 test('finds a CNAME left behind while the custom domain is not active', () => {

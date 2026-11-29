@@ -11,15 +11,28 @@ import { fileURLToPath } from 'node:url'
 const SCRIPTS = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const PUBLIC = resolve(SCRIPTS, '..', 'public')
 
-export const REPOSITORY = 'https://github.com/kajeevan025/karna-os'
+// A made-up organisation for the tests that need one, and what follows from
+// it: the address of its main repository, and the address and base path of
+// the website as a project page.
+export const ORGANIZATION = 'karna-fixture'
+export const ORGANIZATION_URL = `https://github.com/${ORGANIZATION}`
+export const REPOSITORY = `${ORGANIZATION_URL}/karna`
+export const PROJECT_PAGE = { base: '/website/', siteUrl: `https://${ORGANIZATION}.github.io/website` }
 
+const REPOSITORIES = { main: 'karna', core: 'core', apps: 'apps', website: 'website' }
+
+// The "github" part of a configuration that names the organisation.
+export const GITHUB_WITH_ORGANIZATION = { organization: ORGANIZATION, repositories: REPOSITORIES, sourcePublic: false }
+
+// As the site is configured before the organisation is decided: none named,
+// so no GitHub address anywhere.
 export const DEFAULT_CONFIG = {
   name: 'KARNA OS',
   fullName: 'Knowledgeable AI for Responsive Needs & Assistance',
   website: 'https://karnaos.io',
   customDomain: 'karnaos.io',
   customDomainActive: false,
-  github: { repository: REPOSITORY, sourcePublic: false },
+  github: { organization: null, repositories: REPOSITORIES, sourcePublic: false },
   documents: { contributing: null, codeOfConduct: null, securityPolicy: null, goodFirstIssues: null, discussions: null },
   community: { discord: null, matrix: null, forum: null, meetings: null },
   project: { status: 'Early Development', license: 'TBD', version: '0.1.0' },
@@ -92,9 +105,8 @@ export function makeProject(options = {}) {
       'const routes=["/docs/","/docs/build/"];',
       `const image="${base}og-image.png";`,
       'const svg="http://www.w3.org/2000/svg";',
-      `const issues="${REPOSITORY}/issues";`,
       'const page=()=>import("./chunk.js");',
-      'export{routes,image,svg,issues,page};',
+      'export{routes,image,svg,page};',
     ].join(''),
   )
   write('dist/assets/chunk.js', `export default '<a href="${base}docs/getting-started/#first-steps">Start</a>';`)

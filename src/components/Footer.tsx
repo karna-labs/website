@@ -22,10 +22,17 @@ export function Footer() {
         <nav aria-label="Footer" className="md:col-span-6">
           <ul className="grid grid-cols-2 gap-x-8 gap-y-3 text-[0.92rem] sm:grid-cols-3">
             <li>
-              <a href={KARNA_LINKS.repository} rel="noopener noreferrer" className="text-link inline-flex items-center gap-1">
-                GitHub
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
+              {KARNA_LINKS.repository === null ? (
+                <span className="inline-flex flex-wrap items-baseline gap-x-2 text-ink-2">
+                  GitHub{' '}
+                  <span className="soon-note">opening soon</span>
+                </span>
+              ) : (
+                <a href={KARNA_LINKS.repository} rel="noopener noreferrer" className="text-link inline-flex items-center gap-1">
+                  GitHub
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              )}
             </li>
             {FOOTER_NAV.map((item) => (
               <li key={item.to}>

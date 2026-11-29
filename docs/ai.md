@@ -76,7 +76,7 @@ Letting the assistant do more means changing three things together: its list of 
 
 The default model is Qwen2.5 0.5B Instruct, quantised to 4 bits: a 470 MB file under the Apache-2.0 licence. It was chosen because it is small enough to answer in 2 to 4 seconds on the virtual device's processor.
 
-The model can be swapped. `./scripts/fetch-model.sh` downloads the default into `out/models`, and the image build installs what it finds there. Any GGUF chat model placed in `out/models` is used instead; if there are several, the first by name is used.
+The model can be swapped. `./core/scripts/fetch-model.sh` downloads the default into `core/out/models`, and the image build installs what it finds there. Any GGUF chat model placed in `core/out/models` is used instead; if there are several, the first by name is used.
 
 A larger model, Gemma 3 1B, was tried on the device with the same requests. In English it was as accurate as the default and two to three times slower. In Kannada it was not usable. Conversation in Indian languages will take a model several times larger, which belongs with real hardware, or a model trained for Indian languages.
 

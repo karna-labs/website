@@ -1,10 +1,13 @@
-import { DocButton, OutButton } from '../components/Buttons'
+import { DocButton, SourceButton } from '../components/Buttons'
 import { HorizonDivider } from '../components/Horizon'
 import { Reveal } from '../components/Reveal'
 import { KARNA_LINKS } from '../data/config'
 import { FINAL_CTA } from '../data/content'
 
 export function FinalCta() {
+  // The first button is the one that leads somewhere: GitHub once the
+  // repositories have an address, the build guide until then.
+  const hasSource = KARNA_LINKS.repository !== null
   return (
     <section aria-labelledby="cta-title" className="border-t border-line">
       <div className="wrap py-24 text-center md:py-32">
@@ -14,15 +17,18 @@ export function FinalCta() {
             {FINAL_CTA.line1} <span className="text-sun">{FINAL_CTA.line2}</span>
           </h2>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <OutButton url={KARNA_LINKS.repository} variant="primary">
-              Explore GitHub
-            </OutButton>
-            <DocButton slug="build" fallback="/#developers">
+            {hasSource && (
+              <SourceButton url={KARNA_LINKS.repository} variant="primary">
+                Explore GitHub
+              </SourceButton>
+            )}
+            <DocButton slug="build" fallback="/#developers" variant={hasSource ? 'secondary' : 'primary'}>
               Start Building
             </DocButton>
             <DocButton slug="architecture" fallback="/#architecture">
               Read the Architecture
             </DocButton>
+            {!hasSource && <SourceButton url={null}>Explore GitHub</SourceButton>}
           </div>
         </Reveal>
       </div>

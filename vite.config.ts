@@ -4,12 +4,22 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
 import { docsPlugin } from './plugins/docs.ts'
 import { routePagesPlugin } from './plugins/routes.ts'
+import { organizationAddress, repositoryAddresses, type GithubNames } from './scripts/lib/github.mjs'
 import { HOME_META } from './src/data/meta.ts'
 
 // The shared configuration, read as the build scripts read it.
 const siteConfig = JSON.parse(readFileSync(new URL('./site.config.json', import.meta.url), 'utf8')) as {
   name: string
   website: string
+  github: GithubNames
+}
+
+// The addresses on GitHub that the pages may show, formed here so that the
+// application carries them as plain values. While no organisation is
+// configured both are null, and nothing in the built site names GitHub.
+const githubAddresses = {
+  organization: organizationAddress(siteConfig.github),
+  repositories: repositoryAddresses(siteConfig.github),
 }
 
 // The path the site is served under: "/" for a domain of its own, or
@@ -83,6 +93,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), docsPlugin(), headPlugin(siteUrl, base), routePagesPlugin(siteUrl)],
   define: {
     __SITE_URL__: JSON.stringify(siteUrl),
+    __GITHUB_ADDRESSES__: JSON.stringify(githubAddresses),
   },
   build: {
     target: 'es2022',

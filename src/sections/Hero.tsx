@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import type { CSSProperties } from 'react'
-import { OutButton, PageButton } from '../components/Buttons'
+import { PageButton, SourceButton } from '../components/Buttons'
 import { HeroHorizon, HorizonDivider } from '../components/Horizon'
 import { HERO_STACK } from '../data/architecture'
 import { KARNA_LINKS } from '../data/config'
@@ -69,7 +69,7 @@ export function Hero() {
             <PageButton to="/#why" variant="primary">
               Explore KARNA OS
             </PageButton>
-            <OutButton url={KARNA_LINKS.repository}>View on GitHub</OutButton>
+            <SourceButton url={KARNA_LINKS.repository}>View on GitHub</SourceButton>
           </div>
           <div className="mt-6 flex flex-wrap gap-x-7 gap-y-2 text-[0.92rem]">
             <Link to={architecture} className="text-link inline-flex items-center gap-1.5">

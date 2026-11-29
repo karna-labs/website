@@ -2,4 +2,5 @@
 // runs the folder's index file.
 
 import './postbuild.test.mjs'
+import './repo-tokens.test.mjs'
 import './verify.test.mjs'

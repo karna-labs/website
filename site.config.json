@@ -5,7 +5,8 @@
   "customDomain": "karnaos.io",
   "customDomainActive": false,
   "github": {
-    "repository": "https://github.com/kajeevan025/karna-os",
+    "organization": null,
+    "repositories": { "main": "karna", "core": "core", "apps": "apps", "website": "website" },
     "sourcePublic": false
   },
   "documents": {

@@ -46,8 +46,12 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
-/** Where the original screenshots are, relative to the website project. */
-const SCREENS_DIR = '../docs/images'
+/**
+ * Where the original screenshots are, relative to the website project: the
+ * images of the core repository, which is the folder beside this one in a
+ * clone of the main repository.
+ */
+const SCREENS_DIR = '../core/docs/images'
 
 const SCREENS = [
   'home',

@@ -1,5 +1,7 @@
-// The developers section: the real commands from the repository's README and
-// real lines from a boot of the image.
+// The developers section: the real commands from the READMEs of the main
+// and the core repositories, and real lines from a boot of the image.
+
+export const RUN_COMMAND = 'make run'
 
 export interface TerminalLine {
   kind: 'comment' | 'command' | 'output'
@@ -9,29 +11,42 @@ export interface TerminalLine {
 export const DEVELOPERS = {
   headline: 'Build the OS with us.',
   text: 'KARNA OS is being built in public. Developers can explore the architecture, run the system, build services, create applications and contribute to the platform.',
+  // Shown while the repositories have no address to clone from.
+  noAddressNote:
+    'The repositories are private until the public release. These are the steps from the main repository’s README, run from the top folder of a clone; the clone command will be shown here when the source is opened.',
+  // Shown while the repositories have an address but are still private.
   privateNote:
-    'The repository is private until the public release. These are the steps from its README; the clone step works once the repository opens.',
+    'The repositories are private until the public release. These are the steps from the main repository’s README; the clone step works once the repositories open.',
   buildNote:
     'The first image build downloads Buildroot and compiles a toolchain, LLVM and the kernel. Expect one to two hours. Later builds only rebuild what changed. On a Linux host the image builds directly, without a container.',
 } as const
 
-export function buildLines(cloneUrl: string): TerminalLine[] {
-  const directory = cloneUrl.replace(/\.git$/, '').split('/').pop() ?? ''
+// The steps from a clone to a running system. `cloneUrl` is the address of
+// the main repository, or null while it has none: the clone command is then
+// left out, because it could not be written truthfully. `directory` is the
+// folder a clone of the main repository makes, which is the repository's name.
+export function buildLines(cloneUrl: string | null, directory: string): TerminalLine[] {
+  const source: TerminalLine[] =
+    cloneUrl === null
+      ? [{ kind: 'comment', text: '# in a clone of the main repository, with core, apps and website inside it' }]
+      : [
+          { kind: 'comment', text: '# the main repository, with core, apps and website inside it' },
+          { kind: 'command', text: `git clone --recurse-submodules ${cloneUrl}` },
+        ]
   return [
-    { kind: 'comment', text: '# macOS on Apple Silicon: the tools, then the build machine' },
+    ...source,
+    { kind: 'command', text: `cd ${directory}` },
+    { kind: 'comment', text: '# what the machine needs is listed in core/README.md; on macOS with Apple Silicon:' },
     { kind: 'command', text: 'brew install colima docker qemu' },
     { kind: 'command', text: 'colima start --cpu 6 --memory 8 --disk 60' },
-    { kind: 'comment', text: '# the source' },
-    { kind: 'command', text: `git clone ${cloneUrl}` },
-    { kind: 'command', text: `cd ${directory}` },
     { kind: 'comment', text: '# optional: the assistant’s language model, 470 MB' },
-    { kind: 'command', text: './scripts/fetch-model.sh' },
+    { kind: 'command', text: './core/scripts/fetch-model.sh' },
     { kind: 'comment', text: '# build the apps and the image that ships them' },
     { kind: 'command', text: 'make all' },
+    { kind: 'comment', text: '# boot the image in QEMU' },
+    { kind: 'command', text: RUN_COMMAND },
   ]
 }
-
-export const RUN_COMMAND = 'make run'
 
 // Lines from a boot of the image, trimmed.
 export const BOOT_LINES: string[] = [

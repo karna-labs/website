@@ -1,6 +1,6 @@
 # Getting started
 
-This page says what KARNA OS is, what exists today and what does not, what you need to build it, and the shortest path from a clone of the repository to a running system.
+This page says what KARNA OS is, what exists today and what does not, what you need to build it, how its repositories are laid out, and the shortest path from a clone to a running system.
 
 ## What KARNA OS is
 
@@ -49,13 +49,44 @@ Every capability in this documentation carries one of four words.
 - **Disk space.** The setup command in [build.md](build.md#prerequisites) gives the virtual machine that runs the build containers a 60 GB disk. The build writes a 2 GB system image and, on first run, a 1 GB data image. The optional assistant model is a 470 MB download.
 - **Time.** The first image build downloads Buildroot and compiles a toolchain, LLVM and the kernel. Expect one to two hours. Later builds only rebuild what changed.
 
+## The repositories
+
+KARNA OS is kept in four repositories.
+
+| Repository | What it holds |
+|---|---|
+| `karna` | The main repository. It ties the others together: the versions of them that work together, the documents of the project as a whole, the roadmap, and a Makefile that drives everything from the top. |
+| `core` | The core of the system: the image build, the init, the service bus, the system services, the SDK that apps are built on, the build, run and test scripts, and the technical documents. |
+| `apps` | The eleven apps, one Flutter project each, with their translations. |
+| `website` | This website and its documentation pages. |
+
+The main repository holds the other three as submodules, so one clone of it brings all four. Two more repositories, `ide` (an IDE for building apps) and `tools` (other tools for app developers), are **Planned**. Neither exists yet.
+
 ## From clone to a running system
 
-Clone the KARNA OS repository:
+Clone the main repository, `karna`, with its submodules. One command gets everything.
 
 ```bash
-git clone https://github.com/kajeevan025/karna-os.git
-cd karna-os
+git clone --recurse-submodules {{repo:main}}
+```
+
+The clone is a folder named `karna`, with the other three repositories inside it:
+
+```text
+karna/
+├── core/        the core of the system, a repository of its own
+├── apps/        the eleven apps, a repository of their own
+├── website/     the project's website, a repository of its own
+├── docs/        the roadmap, how the project is run, how the repositories fit together
+├── scripts/     status.sh and foreach.sh, for working across the repositories
+├── Makefile     drives everything from the top
+└── README.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md
+```
+
+Every command below is run from the top of that folder. `make` by itself lists the targets.
+
+```bash
+cd karna
 ```
 
 Install the tools and start the container runtime (macOS):
@@ -68,7 +99,7 @@ colima start --cpu 6 --memory 8 --disk 60
 Fetch the assistant's language model. This step is optional; without it the image has no assistant.
 
 ```bash
-./scripts/fetch-model.sh
+./core/scripts/fetch-model.sh
 ```
 
 Build the apps and the image that ships them:

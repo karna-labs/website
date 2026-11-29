@@ -1,8 +1,8 @@
 # Builds the website, checks it, and publishes it to GitHub Pages.
 #
-# GitHub runs workflows only from `.github/workflows/` at the root of a
-# repository, so this file takes effect when this folder is the root of a
-# repository of its own. The README describes that and the alternative.
+# This is the website repository of KARNA OS, and the site is the whole of
+# it: every command below runs at the root of the repository. The README
+# describes the deployment.
 
 name: Deploy to GitHub Pages
 

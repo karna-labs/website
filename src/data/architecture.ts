@@ -1,5 +1,6 @@
 // The architecture section: the layers as they are built, the long-term
-// research direction, and the repository's layout today and as proposed.
+// research direction, the repositories as they are laid out today, and the
+// arrangement proposed for a later stage.
 
 import type { Status } from './status'
 
@@ -114,32 +115,34 @@ export const RESEARCH_NOTE =
 export interface TreeEntry {
   path: string
   detail?: string
-  depth: 0 | 1
+  depth: 0 | 1 | 2
 }
 
-// The repository as it is.
+// The repositories as they are, laid out as a clone of the main repository
+// with its submodules gives them.
 export const REPOSITORY_LAYOUT: TreeEntry[] = [
-  { path: 'services/', detail: 'the system, in Rust', depth: 0 },
-  { path: 'karna-init/', detail: 'process 1 and karnactl', depth: 1 },
-  { path: 'karna-bus/', detail: 'the broker, a Rust client, karna-busctl', depth: 1 },
-  { path: 'karna-system/', detail: 'device information, power, screen lock', depth: 1 },
-  { path: 'karna-apps/', detail: 'the app manager and confinement', depth: 1 },
-  { path: 'karna-settings/', detail: 'system settings', depth: 1 },
-  { path: 'karna-pkg/', detail: 'the .kpk format and its tool', depth: 1 },
-  { path: 'karna-notifications/', detail: 'notifications', depth: 1 },
-  { path: 'karna-assistant/', detail: 'the on-device language model', depth: 1 },
-  { path: 'karna-files/', detail: 'shared storage', depth: 1 },
-  { path: 'packages/', detail: 'shared Dart packages', depth: 0 },
-  { path: 'karna_sdk/', detail: 'client for the bus', depth: 1 },
-  { path: 'karna_ui/', detail: 'theme, layout, keyboard, translations', depth: 1 },
-  { path: 'apps/', detail: 'the apps, one Flutter project each', depth: 0 },
-  { path: 'br2-external/', detail: 'Buildroot external tree', depth: 0 },
-  { path: 'scripts/', detail: 'build, run, test, drive the device', depth: 0 },
-  { path: 'tools/', detail: 'the build containers', depth: 0 },
-  { path: 'docs/', detail: 'bus, apps, packages, security, assistant, design, roadmap', depth: 0 },
+  { path: 'karna/', detail: 'the main repository', depth: 0 },
+  { path: 'core/', detail: 'repository: the system', depth: 1 },
+  { path: 'services/', detail: 'init, bus, services, in Rust', depth: 2 },
+  { path: 'packages/', detail: 'the SDK, in Dart', depth: 2 },
+  { path: 'br2-external/', detail: 'the image, with Buildroot', depth: 2 },
+  { path: 'scripts/', detail: 'build, run, test', depth: 2 },
+  { path: 'tools/', detail: 'the build containers', depth: 2 },
+  { path: 'docs/', detail: 'technical documents', depth: 2 },
+  { path: 'apps/', detail: 'repository: the eleven apps', depth: 1 },
+  { path: 'website/', detail: 'repository: this site', depth: 1 },
+  { path: 'docs/', detail: 'roadmap, governance', depth: 1 },
+  { path: 'scripts/', detail: 'work across repositories', depth: 1 },
+  { path: 'Makefile', detail: 'drives it all from the top', depth: 1 },
 ]
 
-// A possible layout for a later stage. The repository is not organised this way.
+export const REPOSITORY_LAYOUT_NOTE =
+  'Each of core, apps and website is a repository of its own with its own history. The main repository records which commits of them work together.'
+
+export const PROPOSED_LAYOUT_NOTE =
+  'The project is organised as several repositories. This proposal describes how the parts might be arranged inside them as they grow; nothing is arranged this way today.'
+
+// A possible arrangement for a later stage. Nothing is organised this way today.
 export const PROPOSED_LAYOUT: TreeEntry[] = [
   { path: 'kernel/', depth: 0 },
   { path: 'boot/', depth: 0 },

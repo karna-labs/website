@@ -31,7 +31,8 @@ import { SITEMAP_MARKER, SiteError, hasBuild, loadSite, readOptions, routePage, 
 const FORBIDDEN_WORDS = ['YOUR_', 'TODO', 'FIXME', 'lorem', 'example.com', 'localhost', '127.0.0.1']
 
 // The one host outside the site that shipped files may link to, and only for
-// addresses under the repository named in site.config.json.
+// addresses under the organisation named in site.config.json. While no
+// organisation is named there, no address on this host may be shipped at all.
 const REPOSITORY_HOST = 'github.com'
 
 // Hosts that appear only inside identifiers (XML namespaces and metadata
@@ -485,7 +486,8 @@ function checkWords(build, report) {
 }
 
 // The addresses set under "documents" and "community" in site.config.json.
-// The site links to exactly these, so they are allowed wherever they are.
+// The site links to exactly these, so they are allowed on any host but
+// github.com, where the organisation rule decides.
 function configuredLinks(config) {
   const links = new Set()
   for (const group of [config.documents, config.community]) {
@@ -501,14 +503,16 @@ function configuredLinks(config) {
   return links
 }
 
-// No shipped file names a host other than the site's own, the configured
-// repository, the links set in the configuration and the identifier hosts.
+// No shipped file names a host other than the site's own, the project's
+// organisation on GitHub, the links set in the configuration and the
+// identifier hosts.
 function checkHosts(site, build, report) {
   const own = new Set([new URL(site.siteUrl).host, new URL(site.config.website).host])
   if (typeof site.config.customDomain === 'string') own.add(site.config.customDomain.toLowerCase())
   const configured = configuredLinks(site.config)
-  const repository = new URL(site.config.github.repository)
-  const repositoryPath = repository.pathname.replace(/\/+$/, '').toLowerCase()
+  // The path every allowed GitHub address begins with: "/<organization>".
+  // GitHub does not tell upper case from lower case in it.
+  const organizationPath = site.organization === null ? null : new URL(site.organization).pathname.toLowerCase()
 
   for (const [file, whole] of textFiles(build)) {
     // A comment in a style sheet (a licence notice, for example) is not a
@@ -525,21 +529,25 @@ function checkHosts(site, build, report) {
         continue
       }
       const host = url.host.toLowerCase()
-      if (host === '' || own.has(host) || IDENTIFIER_HOSTS.includes(host) || configured.has(url.href)) continue
+      if (host === '' || own.has(host) || IDENTIFIER_HOSTS.includes(host)) continue
       if (host === REPOSITORY_HOST) {
         const path = url.pathname.toLowerCase()
-        const underRepository =
-          repository.host.toLowerCase() === REPOSITORY_HOST &&
-          (path === repositoryPath || path === `${repositoryPath}.git` || path.startsWith(`${repositoryPath}/`))
-        if (underRepository || seen.has(address)) continue
+        const underOrganization =
+          organizationPath !== null &&
+          url.protocol === 'https:' &&
+          (path === organizationPath || path.startsWith(`${organizationPath}/`))
+        if (underOrganization || seen.has(address)) continue
         seen.add(address)
         report.problem(
           'Third-party hosts',
           file,
-          `links to ${address}, which is on ${REPOSITORY_HOST} but not under the configured repository (${site.config.github.repository})`,
+          organizationPath === null
+            ? `links to ${address}, but no ${REPOSITORY_HOST} address may be shipped while "github.organization" in site.config.json is null`
+            : `links to ${address}, which is on ${REPOSITORY_HOST} but not under the configured organisation (${site.organization}/)`,
         )
         continue
       }
+      if (configured.has(url.href)) continue
       if (seen.has(host)) continue
       seen.add(host)
       report.problem('Third-party hosts', file, `refers to the third-party host ${host} (${address})`)

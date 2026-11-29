@@ -6,13 +6,13 @@ QEMU is the only place KARNA OS runs today. Nothing has yet run on a phone.
 
 ## Start the device
 
-Build the image first ([build.md](build.md)). Then:
+Build the image first ([build.md](build.md)). Then, from the top folder of the clone, `karna`:
 
 ```bash
 make run
 ```
 
-`make run` starts `scripts/run-qemu.sh`. It opens the device screen in a window and gives you a root shell on the device's serial console in the terminal you started it from.
+`make run` starts `core/scripts/run-qemu.sh`. It opens the device screen in a window and gives you a root shell on the device's serial console in the terminal you started it from.
 
 The virtual device is an ARM64 machine (QEMU's `virt`) with four processors, 2 GB of memory, a 540x960 screen, a keyboard, a pointer and a wired network. On an Apple Silicon Mac it runs on the host's processor through the Hypervisor framework (`hvf`). On other hosts the default is software emulation (`tcg`).
 
@@ -22,9 +22,9 @@ The script reads these environment variables:
 |---|---|---|
 | `KARNA_ACCEL` | `hvf`, `kvm` or `tcg` | `hvf` on Apple Silicon, otherwise `tcg` |
 | `KARNA_DISPLAY` | `window` or `none` | `window` |
-| `KARNA_IMAGES` | The directory holding `Image` and `rootfs.ext4` | `out/images` |
-| `KARNA_DATA` | The device's data disk | `out/data.img` |
-| `KARNA_SSH_PORT` | The port on your machine that `scripts/shell.sh` connects to | `2222` |
+| `KARNA_IMAGES` | The directory holding `Image` and `rootfs.ext4` | `core/out/images` |
+| `KARNA_DATA` | The device's data disk | `core/out/data.img` |
+| `KARNA_SSH_PORT` | The port on your machine that `core/scripts/shell.sh` connects to | `2222` |
 | `KARNA_QEMU_ARGS` | Extra arguments appended to the QEMU command line | none |
 
 ## What you see
@@ -57,12 +57,12 @@ Every app has the same ground at the bottom of its screen, with Back and Home.
 
 ## The data disk
 
-The device keeps everything it remembers in one file, `out/data.img`: installed apps, app data, settings, notes and shared files. The file is created empty on first use, formatted by the device on its first boot, and kept across image rebuilds. It is a sparse file of 1 GB, so it takes no space until the device writes to it.
+The device keeps everything it remembers in one file, `core/out/data.img`: installed apps, app data, settings, notes and shared files. The file is created empty on first use, formatted by the device on its first boot, and kept across image rebuilds. It is a sparse file of 1 GB, so it takes no space until the device writes to it.
 
 To start again with a factory-fresh device, power the device off and delete the file:
 
 ```bash
-rm out/data.img
+rm core/out/data.img
 ```
 
 The next `make run` creates a new one, and the language chooser appears again.
@@ -79,34 +79,34 @@ Or press Ctrl-A, then X, which stops QEMU at once.
 
 ## Driving the device from scripts
 
-With the device running, these scripts in `scripts/` act on it from a second terminal. Coordinates are in screen pixels; the screen is 540 wide and 960 high.
+With the device running, these scripts in `core/scripts/` act on it from a second terminal. They find their own repository, so they work from any folder; the examples below are run from the top folder of the clone. Coordinates are in screen pixels; the screen is 540 wide and 960 high.
 
 | Script | What it does |
 |---|---|
 | `shell.sh` | Opens an interactive root shell on the device over SSH. With arguments, runs one command and returns its output. It works with images built on this machine, because the build installs this checkout's developer key into the image. |
-| `screenshot.sh [file.png]` | Saves the device screen as a PNG. The default file is `out/screenshot.png`. |
+| `screenshot.sh [file.png]` | Saves the device screen as a PNG. The default file is `core/out/screenshot.png`. |
 | `tap.sh <x> <y>` | Taps the screen at that point, as a finger would. |
 | `swipe.sh <x1> <y1> <x2> <y2> [milliseconds]` | Drags a finger across the screen. The drag takes 300 ms unless a time is given. Useful for turning the dial or pulling the shade down. |
 | `type.sh "text"` | Types text on the device's hardware keyboard, into whatever field has focus. Tap the field first with `tap.sh`. Lower-case letters, digits, spaces and common punctuation are supported. With `--enter` it presses Enter afterwards. |
-| `install-app.sh <name>` | Builds `apps/<name>`, packages and signs it with the developer key, and installs it on the running device. An app that is already installed is updated in place and keeps its data. `--no-build <name>` installs the bundle already in `out/apps`. `--remove <app-id>` uninstalls an app, for example `in.karna.notes`. |
+| `install-app.sh <name>` | Builds `apps/<name>`, packages and signs it with the developer key, and installs it on the running device. An app that is already installed is updated in place and keeps its data. `--no-build <name>` installs the bundle already in `core/out/apps`. `--remove <app-id>` uninstalls an app, for example `in.karna.notes`. |
 | `push-file.sh <file> [folder]` | Copies a file from your computer into the device's shared storage, where apps such as Files and Gallery find it. Without a folder it goes into `Pictures`; a named folder such as `Documents` or `Pictures/Trip` is created if it is missing. An app that is open shows the file after it is reopened. |
 
 Examples:
 
 ```bash
-./scripts/shell.sh karna-busctl call in.karna.system info
+./core/scripts/shell.sh karna-busctl call in.karna.system info
 ```
 
 ```bash
-./scripts/screenshot.sh out/home.png
+./core/scripts/screenshot.sh core/out/home.png
 ```
 
 ```bash
-./scripts/install-app.sh karna_notes
+./core/scripts/install-app.sh karna_notes
 ```
 
 ```bash
-./scripts/shell.sh "karna-busctl call in.karna.assistant ask '{\"text\": \"open the clock\"}'"
+./core/scripts/shell.sh "karna-busctl call in.karna.assistant ask '{\"text\": \"open the clock\"}'"
 ```
 
 `karna-busctl` is the bus's command-line client on the device. From the root shell it can call any method of any service, because root passes every permission check. See [architecture.md](architecture.md#the-service-bus).

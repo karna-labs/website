@@ -1,6 +1,6 @@
 # Contributing
 
-This page says what is in place for contributors and what is not yet, describes the intended workflow, lists the areas where help is needed with what exists in each, and explains the conventions a change must follow.
+This page says what is in place for contributors and what is not yet, which repository a change belongs in, describes the intended workflow, lists the areas where help is needed with what exists in each, and explains the conventions a change must follow.
 
 KARNA OS is an early project. What exists runs in the emulator (QEMU); nothing has yet run on a phone. There is useful work at every layer, and most of it does not need a phone.
 
@@ -19,28 +19,54 @@ The project documents listed below do not exist yet. They are **Planned** and wi
 
 Until a licence is published, the terms under which a contribution would be accepted are not defined. This page describes how contributing is intended to work, and the technical conventions, which are already real.
 
-Continuous integration on the repository is also **Planned**. Today the tests are run by hand, by the person proposing the change.
+Continuous integration on the repositories is also **Planned**. Today the tests are run by hand, by the person proposing the change.
+
+## Which repository a change belongs in
+
+KARNA OS is kept in four repositories: `karna`, the main one, which holds `core`, `apps` and `website` as submodules in folders of those names. Paths on this page are given from the top folder of a clone of `karna` made with its submodules.
+
+| A change to | Belongs in |
+|---|---|
+| A system service, the init, the app manager, or the bus and its protocol | `core` |
+| The image: the Buildroot packages, the kernel configuration, the files laid over the root file system | `core` |
+| The SDK (`karna_sdk`) and the shared interface package (`karna_ui`), with the texts every app shares | `core` |
+| The build, run and test scripts, and the technical documents in `core/docs/` | `core` |
+| An app, its translations, or its names in its manifest | `apps` |
+| The site and its documentation pages | `website` |
+| A document of the project as a whole (the contribution guide, the Code of Conduct, the security policy, how the project is run), the roadmap, the Makefile and scripts at the top, or the versions that work together | `karna` |
+
+A pull request goes to the repository that holds the files it changes. A change that needs files in more than one of them is made as [A change that spans repositories](#a-change-that-spans-repositories) describes.
 
 ## The intended workflow
 
-1. **Find or open an issue.** Say what you want to change and why.
+1. **Find or open an issue**, in the repository the change belongs in. Say what you want to change and why.
 2. **Discuss.** Agree on the approach before writing much code.
-3. **Fork** the KARNA OS repository and make a branch.
+3. **Fork** that repository and make a branch. To build and test the change with the others, work in the matching folder of a clone of `karna`: `core/`, `apps/` and `website/` are each a full clone of their repository, with branches and remotes of their own.
 4. **Build.** See [build.md](build.md).
 5. **Test.** Run the tests described under [Before you propose a change](#before-you-propose-a-change).
-6. **Open a pull request** that says what changed and how you tested it.
+6. **Open a pull request** in the repository the change belongs in. Say what changed and how you tested it.
 7. **Review.** A maintainer reads the change and may ask for changes.
-8. **Merge.**
+8. **Merge.** The `karna` repository is then moved to the merged commit, by a pull request there that changes the submodule's commit. From then on a fresh clone of `karna` has the change.
 
-To get the source of the KARNA OS repository:
+To get the source, clone the main repository with its submodules. One command gets everything.
 
 ```bash
-git clone https://github.com/kajeevan025/karna-os.git
+git clone --recurse-submodules {{repo:main}}
 ```
 
-## How the repository is organised for parallel work
+Two things to know about the submodules. `make setup` checks out the commit of each repository that `karna` records, not a branch, so switch to a branch in a folder before committing there, for example with `git -C core switch main`. And `make status` prints each repository's branch and commit and whether it has uncommitted changes.
 
-Each system service has its own directory under `services/`, each app its own Flutter project under `apps/`, and the two shared Dart packages live under `packages/`. A piece of work normally stays inside one of those directories, so several people can work at once without editing the same files. [architecture.md](architecture.md#repository-layout) shows the full layout.
+### A change that spans repositories
+
+Some changes need files in more than one repository: a new bus method in `core` and the app in `apps` that calls it, or a feature and the roadmap row or website page that describes it. The order is:
+
+1. **A pull request in each repository** the change touches. Name the others in each one, so that a reviewer can read them together, and say which must be merged first: when an app needs something new in the SDK or a service, that is the core pull request.
+2. **Test them together before asking for review.** In your clone of `karna`, put each folder on your branch of that repository and run `make test` at the top, and `make boot-test` when a service, the image or the home screen is touched.
+3. **Then one pull request in `karna`**, after the others are merged, that moves the submodules to the merged commits in a single commit. This is what records that those versions work together; until it is merged, a fresh clone of `karna` still gets the versions from before the change. If the change also touches files of `karna` itself, such as the roadmap, they go in this pull request.
+
+## How the repositories are organised for parallel work
+
+Each system service has its own directory under `core/services/`, each app its own Flutter project under `apps/`, and the two shared Dart packages live under `core/packages/`. A piece of work normally stays inside one of those directories, so several people can work at once without editing the same files. [architecture.md](architecture.md#repository-layout) shows the full layout.
 
 ## Where help is needed
 
@@ -58,10 +84,10 @@ You do not need to build the whole system to contribute. A translation review ne
 | AI | An on-device model behind `in.karna.assistant`, with three kinds of action. See [ai.md](ai.md). |
 | Voice | Nothing. The device has no audio. **Planned**. |
 | Indian languages | Every screen exists in 23 languages. English and Kannada were written by the project; the other 21 are drafts. See [Improving translations](#improving-translations). |
-| Documentation | The repository's README and its `docs/` folder, and these pages. |
+| Documentation | The README of each repository, the technical documents in `core/docs/`, the documents of the project as a whole in `karna`, and these pages. |
 | Testing | `make test` and `make boot-test`. Continuous integration is **Planned**. |
 | Hardware | Nothing. Bringing the system up on a phone is **Planned**. |
-| Developer tooling | Scripts to build, run, install apps and drive the device. A command-line tool for app developers is **Planned**. |
+| Developer tooling | Scripts to build, run, install apps and drive the device, in `core/scripts/`. A command-line tool for app developers is **Planned**. So are an IDE for building apps and other tools for app developers, in two repositories of their own, `ide` and `tools`: neither exists yet. |
 
 ## Before you propose a change
 
@@ -75,27 +101,27 @@ make test
 make boot-test
 ```
 
-`make test` needs no running device. `make boot-test` boots the built image, so build the apps and the image first with `make all`.
+Both are run from the top folder of the clone. `make test` needs no running device. `make boot-test` boots the built image, so build the apps and the image first with `make all`. For a change to the website, run the checks its README lists instead.
 
 ## Conventions
 
-These are the repository's own conventions. `make test` enforces several of them.
+These are the project's own conventions. `make test` enforces several of them.
 
 ### System services
 
-- Services are written in Rust, in one Cargo workspace under `services/`.
-- Third-party crates are vendored in `services/vendor`, and the workspace is configured to use only those, so the image builds offline. A new dependency must be vendored with the change that adds it.
+- Services are written in Rust, in one Cargo workspace under `core/services/`.
+- Third-party crates are vendored in `core/services/vendor`, and the workspace is configured to use only those, so the image builds offline. A new dependency must be vendored with the change that adds it.
 - The services must build without compiler warnings. `make test` fails if there are any.
-- A service is started by a file in `br2-external/board/karna/rootfs-overlay/etc/karna/services.d/` and must stay in the foreground. `make check` validates those files.
+- A service is started by a file in `core/br2-external/board/karna/rootfs-overlay/etc/karna/services.d/` and must stay in the foreground. `make -C core check` validates those files.
 - A service that offers methods on the bus names, for each method, the permission a caller must hold.
 
 ### Apps
 
-- Apps are Flutter applications in `apps/<name>/`. The directory name is also the Dart package name and the name of the executable.
+- Apps are Flutter applications in `apps/<name>/`, in the apps repository. The directory name is also the Dart package name and the name of the executable. The app guide, `core/docs/apps.md`, says how an app is written, translated, tested and built.
 - Flutter is not installed on your machine. Every Flutter command runs in the build container:
 
   ```bash
-  ./scripts/build-app.sh --run sh -c 'cd apps/karna_notes && flutter test'
+  ./core/scripts/build-app.sh --run sh -c 'cd apps/karna_notes && flutter test'
   ```
 
 - An app is wrapped in `KarnaApp` and builds its screens with `KarnaScaffold` and the other shared widgets from `karna_ui`. Colours, radii and text sizes come from `karna_ui`; an app never writes a colour value.
@@ -124,19 +150,21 @@ This is the most accessible first contribution, and one of the most useful. Of t
 
 If you read one of these languages natively, you can help without building anything.
 
-| What | Where |
-|---|---|
-| The texts of one app | `apps/<name>/lib/l10n/<code>.dart`, one file per language. `en.dart` lists the English texts. |
-| Texts shared by all apps, such as dates and times | `packages/karna_ui/lib/src/l10n/<code>.dart` |
-| An app's name on the home screen | `names` in `apps/<name>/manifest.json` |
-| The words the assistant recognises in commands, and its replies | `services/karna-assistant/src/vocabulary.rs` and `replies.rs` |
+| What | Where | Repository |
+|---|---|---|
+| The texts of one app | `apps/<name>/lib/l10n/<code>.dart`, one file per language. `en.dart` lists the English texts. | `apps` |
+| Texts shared by all apps, such as dates and times | `core/packages/karna_ui/lib/src/l10n/<code>.dart` | `core` |
+| An app's name on the home screen | `names` in `apps/<name>/manifest.json` | `apps` |
+| The words the assistant recognises in commands, and its replies | `core/services/karna-assistant/src/vocabulary.rs` and `replies.rs` | `core` |
+
+A correction that touches files in both repositories is two pull requests.
 
 `<code>` is the language code, for example `hi` for Hindi, `ta` for Tamil or `sat` for Santali.
 
 After editing, check that every language still has every text, with the same placeholders:
 
 ```bash
-./scripts/l10n.py check
+./core/scripts/l10n.py check
 ```
 
 A translation keeps each `{placeholder}` exactly as it appears in the English text. Labels are not cut to the length of the English: the same label may be longer in Malayalam and taller in Devanagari, and the layouts allow for that.

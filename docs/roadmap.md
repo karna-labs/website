@@ -10,10 +10,10 @@ Nothing has yet run on a phone. Phases 1 to 4 are largely implemented in the emu
 
 | Item | Status | Where it stands |
 |---|---|---|
-| Repository | **Implemented** | One repository holds the services, apps, shared packages, image configuration, scripts and documents. |
+| The project as separate repositories (core, apps, website) under the main karna repository | **Implemented** | The system, the apps and the website each have a repository of their own, and the main one records the versions of them that work together. |
 | Architecture | **Implemented** | The layers described in [architecture.md](architecture.md) are built and run together. |
 | Development environment | **Implemented** | The image builds in a container on an Apple Silicon Mac or directly on a Linux host, and runs in QEMU. |
-| Documentation | **Implemented** | The repository documents the bus, apps, packages, confinement, the assistant and the design language. |
+| Documentation | **Implemented** | The core repository documents the bus, apps, packages, confinement, the assistant and the design language. |
 | Governance | **Planned** | No governance document, contribution guide or code of conduct exists yet. |
 | Licensing | **Planned** | No licence has been chosen. |
 
@@ -68,7 +68,8 @@ Nothing has yet run on a phone. Phases 1 to 4 are largely implemented in the emu
 | CLI | **Planned** | There is no separate command-line tool for app developers. Build scripts and the on-device tools `karna-pkg` and `karna-busctl` exist. |
 | Application APIs | **Implemented** | The methods of the system services, reached through the bus. The protocol is at version 0 and will change. |
 | Application packaging | **Implemented** | Packages are signed with a publisher key and verified on the device. |
-| Developer documentation | **Implemented** | The repository explains how to write, translate, test, build and install an app. |
+| Developer documentation | **Implemented** | The core repository explains how to write, translate, test, build and install an app. |
+| An IDE and tools for app developers | **Planned** | Two more repositories, `ide` and `tools`, are intended for them. Neither exists yet. |
 | Testing framework | **Implemented** | `make test` runs every test that needs no device; `make boot-test` checks a booted image. |
 | Continuous integration | **Planned** | Tests are run by hand. |
 

@@ -109,9 +109,19 @@ export const DESIGN_NOTE =
 export const BUILT_IN_PUBLIC = {
   headline: 'Built in public.',
   text: 'KARNA OS is open source. The goal is to build the platform transparently and allow developers around the world to participate.',
+  // Shown while the repositories have no address to show.
+  noAddressYet:
+    'The source is being prepared for public release. The repositories are not open yet, so no address is shown for them here, and issues and discussions are not yet available.',
+  // Shown while the repositories have an address but are still private.
   notYetPublic:
-    'The source is being prepared for public release. Until the repository opens, its address below does not answer, and issues and discussions are not yet available.',
+    'The source is being prepared for public release. Until the repositories open, their addresses below do not answer, and issues and discussions are not yet available.',
 } as const
+
+export interface ContributionArea {
+  name: string
+  /** Something in the area that is intended and not built, shown with a "Planned" chip. */
+  planned?: string
+}
 
 export const CONTRIBUTION = {
   headline: 'Every layer is open to contribution.',
@@ -119,21 +129,21 @@ export const CONTRIBUTION = {
   notYet:
     'The contribution guide, code of conduct and issue templates are planned and will be published with the source. Until a licence is published, the terms under which a contribution would be accepted are not defined.',
   areas: [
-    'Kernel',
-    'Boot',
-    'System services',
-    'Security',
-    'UI',
-    'SDK',
-    'Applications',
-    'AI',
-    'Voice',
-    'Indian languages',
-    'Documentation',
-    'Testing',
-    'Hardware',
-    'Developer tooling',
-  ],
+    { name: 'Kernel' },
+    { name: 'Boot' },
+    { name: 'System services' },
+    { name: 'Security' },
+    { name: 'UI' },
+    { name: 'SDK' },
+    { name: 'Applications' },
+    { name: 'AI' },
+    { name: 'Voice' },
+    { name: 'Indian languages' },
+    { name: 'Documentation' },
+    { name: 'Testing' },
+    { name: 'Hardware' },
+    { name: 'Developer tooling', planned: 'an IDE and tools for app developers' },
+  ] as ContributionArea[],
   workflow: ['Find an issue', 'Discuss', 'Fork', 'Build', 'Test', 'Pull request', 'Review', 'Merge'],
 } as const
 
