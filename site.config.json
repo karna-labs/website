@@ -5,7 +5,7 @@
   "customDomain": "karnaos.io",
   "customDomainActive": false,
   "github": {
-    "organization": null,
+    "organization": "karna-labs",
     "repositories": { "main": "karna", "core": "core", "apps": "apps", "website": "website" },
     "sourcePublic": false
   },
