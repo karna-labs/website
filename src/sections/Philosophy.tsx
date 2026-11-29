@@ -28,13 +28,20 @@ export function Licence() {
   return (
     <Section id="licence" number="16" label="Licence" title={LICENCE.headline}>
       <Reveal className="grid gap-8 lg:grid-cols-12">
-        <p className="text-[1.15rem] leading-snug lg:col-span-7">{LICENCE.text}</p>
+        <div className="lg:col-span-7">
+          <p className="text-[1.15rem] leading-snug">{LICENSE_CHOSEN ? LICENCE.chosen : LICENCE.undecided}</p>
+          {LICENSE_CHOSEN && <p className="mt-4 max-w-[58ch] text-[0.95rem] text-ink-2">{LICENCE.files}</p>}
+        </div>
         <div className="card p-6 lg:col-span-5">
           <dl className="grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-3 text-[0.92rem]">
             <dt className="label">Licence</dt>
-            <dd className="flex flex-wrap items-center gap-2.5">
+            <dd className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
               {LICENSE_CHOSEN ? (
-                KARNA_CONFIG.project.license
+                // The full name where the site knows it, then the identifier.
+                <>
+                  {LICENCE.name}
+                  <span className="font-mono text-[0.86rem] text-ink-2">{LICENCE.identifier}</span>
+                </>
               ) : (
                 <>
                   To be selected

@@ -33,7 +33,7 @@ export const ROADMAP: RoadmapPhase[] = [
       { name: 'Development environment', status: 'implemented', note: 'The image builds in a container on an Apple Silicon Mac or directly on a Linux host, and runs in QEMU.' },
       { name: 'Documentation', status: 'implemented', note: 'The core repository documents the bus, apps, packages, confinement, the assistant and the design language.' },
       { name: 'Governance', status: 'in-development', note: 'The contribution guide, the code of conduct, the security policy and a short governance document are written and will be published with the source. The list of maintainers and the address for private reports are not decided.' },
-      { name: 'Licensing', status: 'planned', note: 'No licence has been chosen.' },
+      { name: 'Licensing', status: 'implemented', note: 'The project is licensed under the Apache License 2.0. A LICENSE file with its text and a NOTICE file are at the root of each of the four repositories.' },
     ],
   },
   {

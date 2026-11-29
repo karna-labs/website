@@ -40,7 +40,7 @@ export function BuiltInPublic() {
       <Reveal>
         {!SOURCE_PUBLIC && (
           <p className="max-w-[68ch] rounded-[0.55rem] border border-line-strong bg-surface px-5 py-4 text-[0.95rem]">
-            {ORGANIZATION_URL === null ? BUILT_IN_PUBLIC.noAddressYet : BUILT_IN_PUBLIC.notYetPublic}
+            {BUILT_IN_PUBLIC.noAddressYet}
           </p>
         )}
       </Reveal>

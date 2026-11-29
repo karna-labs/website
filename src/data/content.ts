@@ -1,7 +1,26 @@
 // The words of the home page that are not a status list: positioning, the
 // reasons for the project, its principles and its philosophy.
 
+import { KARNA_CONFIG, LICENSE_CHOSEN, SOURCE_PUBLIC } from './config'
 import type { Status } from './status'
+
+// What the site says about a licence it knows, by the identifier that
+// `project.license` in site.config.json holds. A licence chosen there that is
+// not listed here is shown by its identifier alone, and the site then says
+// nothing about the terms of a contribution.
+const KNOWN_LICENCES: Record<string, { name: string; contributions: string }> = {
+  'Apache-2.0': {
+    name: 'Apache License 2.0',
+    contributions:
+      'Contributions are accepted under the project’s licence, the Apache License 2.0. As its section 5 says, what a contributor submits is under that licence unless they say otherwise. No separate contributor agreement exists.',
+  },
+}
+
+const licenceId = KARNA_CONFIG.project.license
+const knownLicence = LICENSE_CHOSEN ? KNOWN_LICENCES[licenceId] : undefined
+// The licence as a sentence names it: "the Apache License 2.0", or the
+// identifier alone for a licence the site has no name for.
+const licenceInSentence = knownLicence === undefined ? licenceId : `the ${knownLicence.name}`
 
 export const HERO = {
   eyebrow: 'Early development · runs in an emulator today',
@@ -58,11 +77,21 @@ export interface Principle {
   today: string
 }
 
+// What "Open by Design" amounts to today depends on the configuration: it
+// changes when the source is published and when a licence is chosen.
+function openToday(): string {
+  const source = SOURCE_PUBLIC
+    ? 'The source is public on GitHub.'
+    : 'The operating system’s source is being prepared for public release.'
+  const licence = LICENSE_CHOSEN ? `The project is licensed under ${licenceInSentence}.` : 'The licence is not chosen yet.'
+  return `${source} ${licence}`
+}
+
 export const PRINCIPLES: Principle[] = [
   {
     name: 'Open by Design',
     text: 'The source, the architecture and the development process are meant to be accessible to the community.',
-    today: 'The source is being prepared for public release. The licence is not chosen yet.',
+    today: openToday(),
   },
   {
     name: 'Privacy by Default',
@@ -112,9 +141,6 @@ export const BUILT_IN_PUBLIC = {
   // Shown while the repositories have no address to show.
   noAddressYet:
     'The source is being prepared for public release. The repositories are not open yet, so no address is shown for them here, and issues and discussions are not yet available.',
-  // Shown while the repositories have an address but are still private.
-  notYetPublic:
-    'The source is being prepared for public release. Until the repositories open, their addresses below do not answer, and issues and discussions are not yet available.',
 } as const
 
 export interface ContributionArea {
@@ -126,8 +152,10 @@ export interface ContributionArea {
 export const CONTRIBUTION = {
   headline: 'Every layer is open to contribution.',
   text: 'You don’t need to build the entire OS to contribute.',
-  notYet:
-    'The contribution guide, code of conduct and issue forms are written and will be published with the source. Until a licence is published, the terms under which a contribution would be accepted are not defined.',
+  notYet: 'The contribution guide, code of conduct and issue forms are written and will be published with the source.',
+  // Shown after it while no licence is chosen. Once one is, the section says
+  // what the licence means for a contribution instead.
+  termsUndecided: 'Until a licence is published, the terms under which a contribution would be accepted are not defined.',
   areas: [
     { name: 'Kernel' },
     { name: 'Boot' },
@@ -176,8 +204,17 @@ export const PHILOSOPHY = [
 
 export const LICENCE = {
   headline: 'Licence',
-  text: 'KARNA OS will use an open-source license selected by the project maintainers.',
+  // While no licence is chosen.
+  undecided: 'KARNA OS will use an open-source licence selected by the project maintainers.',
   pending: 'No licence has been chosen yet. This page will name it when one is.',
+  // Once a licence is chosen.
+  identifier: licenceId,
+  /** The licence's full name, or `null` for a licence the site knows only by its identifier. */
+  name: knownLicence?.name ?? null,
+  chosen: `KARNA OS is licensed under ${licenceInSentence}.`,
+  files: 'A LICENSE file with the licence’s text is at the root of each of the project’s repositories.',
+  /** What the licence means for a contribution, or `null` when the site does not know the licence. */
+  contributions: knownLicence?.contributions ?? null,
 } as const
 
 export const FINAL_CTA = {

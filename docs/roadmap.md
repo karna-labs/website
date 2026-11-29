@@ -15,7 +15,7 @@ Nothing has yet run on a phone. Phases 1 to 4 are largely implemented in the emu
 | Development environment | **Implemented** | The image builds in a container on an Apple Silicon Mac or directly on a Linux host, and runs in QEMU. |
 | Documentation | **Implemented** | The core repository documents the bus, apps, packages, confinement, the assistant and the design language. |
 | Governance | **In development** | The contribution guide, the code of conduct, the security policy and a short governance document are written and will be published with the source. The list of maintainers and the address for private reports are not decided. |
-| Licensing | **Planned** | No licence has been chosen. |
+| Licensing | **Implemented** | The project is licensed under the Apache License 2.0. A `LICENSE` file with its text and a `NOTICE` file are at the root of each of the four repositories. |
 
 ## Phase 1: Boot
 

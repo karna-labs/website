@@ -15,9 +15,9 @@ The project's documents are written and are in the repositories. They become rea
 | Security policy | **In development**. The policy is written; the private address for reports is not set yet. |
 | Issue and pull-request forms | **Implemented**. In the `core` repository. |
 | Governance | **In development**. A short document says how the project is run today; the list of maintainers and how one joins it are not decided. |
-| Licence | **Planned**. No licence has been chosen yet. |
+| Licence | **Implemented**. The Apache License 2.0 (`Apache-2.0`). A `LICENSE` file with its text and a `NOTICE` file are at the root of each of the four repositories. |
 
-Until a licence is published, the terms under which a contribution would be accepted are not defined. This page describes how contributing is intended to work, and the technical conventions, which are already real.
+Contributions are accepted under the project's licence, the Apache License 2.0. As its section 5 says, what you submit to the project is under that licence unless you say otherwise. No separate contributor agreement exists. This page describes how contributing is intended to work, and the technical conventions, which are already real.
 
 Continuous integration on the repositories is also **Planned**. Today the tests are run by hand, by the person proposing the change.
 

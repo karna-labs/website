@@ -14,7 +14,7 @@
 /**
  * @typedef {'main' | 'core' | 'apps' | 'website'} RepositoryKey
  * @typedef {{ main: string, core: string, apps: string, website: string }} RepositoryNames
- * @typedef {{ organization: string | null, repositories: RepositoryNames }} GithubNames
+ * @typedef {{ organization: string | null, repositories: RepositoryNames, sourcePublic?: boolean }} GithubNames
  * @typedef {{ main: string, core: string, apps: string, website: string }} RepositoryAddresses
  */
 
@@ -55,6 +55,22 @@ export function repositoryAddresses(github) {
     core: `${organization}/${github.repositories.core}`,
     apps: `${organization}/${github.repositories.apps}`,
     website: `${organization}/${github.repositories.website}`,
+  }
+}
+
+/**
+ * The addresses the pages may show: the organisation's and each
+ * repository's once "sourcePublic" is true, and null for both until then.
+ * A private repository's address answers "not found" to a reader, so the
+ * site names none before the source is open.
+ * @param {GithubNames} github
+ * @returns {{ organization: string | null, repositories: RepositoryAddresses | null }}
+ */
+export function shownAddresses(github) {
+  const open = github.sourcePublic === true
+  return {
+    organization: open ? organizationAddress(github) : null,
+    repositories: open ? repositoryAddresses(github) : null,
   }
 }
 

@@ -8,7 +8,7 @@ import { dirname, join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { ADDRESS_PENDING, substituteRepositoryTokens } from '../../plugins/repo-tokens.mjs'
-import { githubProblems, organizationAddress, repositoryAddresses } from '../lib/github.mjs'
+import { githubProblems, organizationAddress, repositoryAddresses, shownAddresses } from '../lib/github.mjs'
 import { GITHUB_WITH_ORGANIZATION } from './helpers.mjs'
 
 const DOCS = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', 'docs')
@@ -50,6 +50,14 @@ test('forms every address from the organisation and the repository names', () =>
 test('forms no address while no organisation is configured', () => {
   assert.equal(organizationAddress(WITHOUT_ORGANIZATION), null)
   assert.equal(repositoryAddresses(WITHOUT_ORGANIZATION), null)
+})
+
+test('shows an address only once the source is public', () => {
+  const stillPrivate = { ...GITHUB_WITH_ORGANIZATION, sourcePublic: false }
+  assert.deepEqual(shownAddresses(stillPrivate), { organization: null, repositories: null })
+  const open = { ...GITHUB_WITH_ORGANIZATION, sourcePublic: true }
+  assert.deepEqual(shownAddresses(open), { organization: 'https://github.com/karna-fixture', repositories: ADDRESSES })
+  assert.deepEqual(shownAddresses({ ...WITHOUT_ORGANIZATION, sourcePublic: false }), { organization: null, repositories: null })
 })
 
 test('accepts both states of the configuration and says what is wrong with any other', () => {

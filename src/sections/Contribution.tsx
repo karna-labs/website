@@ -3,8 +3,13 @@ import { ConfiguredButton, DocButton } from '../components/Buttons'
 import { Reveal } from '../components/Reveal'
 import { Section } from '../components/Section'
 import { StatusChip } from '../components/StatusChip'
-import { KARNA_LINKS } from '../data/config'
-import { CONTRIBUTION } from '../data/content'
+import { KARNA_LINKS, LICENSE_CHOSEN } from '../data/config'
+import { CONTRIBUTION, LICENCE } from '../data/content'
+
+// The terms a contribution is accepted under: what the chosen licence says
+// about one, or that they are not defined while no licence is chosen. `null`
+// for a chosen licence the site has nothing to say about.
+const TERMS: string | null = LICENSE_CHOSEN ? LICENCE.contributions : CONTRIBUTION.termsUndecided
 
 export function Contribution() {
   return (
@@ -29,6 +34,7 @@ export function Contribution() {
             ))}
           </ul>
           <p className="mt-7 max-w-[52ch] text-[0.9rem] text-ink-2">{CONTRIBUTION.notYet}</p>
+          {TERMS !== null && <p className="mt-3 max-w-[52ch] text-[0.9rem] text-ink-2">{TERMS}</p>}
         </Reveal>
 
         <Reveal className="lg:col-span-7">

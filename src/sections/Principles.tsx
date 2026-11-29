@@ -1,17 +1,6 @@
 import { Reveal } from '../components/Reveal'
 import { Section } from '../components/Section'
-import { KARNA_CONFIG, LICENSE_CHOSEN, SOURCE_PUBLIC } from '../data/config'
 import { PRINCIPLES } from '../data/content'
-
-// What "Open by Design" amounts to today depends on the configuration: it
-// changes when the source is published and when a licence is chosen.
-function openToday(): string {
-  const source = SOURCE_PUBLIC ? 'The source is public on GitHub.' : 'The source is being prepared for public release.'
-  const licence = LICENSE_CHOSEN
-    ? `It is licensed under ${KARNA_CONFIG.project.license}.`
-    : 'The licence is not chosen yet.'
-  return `${source} ${licence}`
-}
 
 export function Principles() {
   return (
@@ -27,7 +16,7 @@ export function Principles() {
               <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-2">{principle.text}</p>
               <p className="mt-auto pt-6 text-[0.86rem] leading-normal">
                 <span className="label mb-1.5 block border-t border-line pt-4 text-[0.62rem]!">Today</span>
-                {principle.name === 'Open by Design' ? openToday() : principle.today}
+                {principle.today}
               </p>
             </Reveal>
           </li>

@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
 import { docsPlugin } from './plugins/docs.ts'
 import { routePagesPlugin } from './plugins/routes.ts'
-import { organizationAddress, repositoryAddresses, type GithubNames } from './scripts/lib/github.mjs'
+import { shownAddresses, type GithubNames } from './scripts/lib/github.mjs'
 import { HOME_META } from './src/data/meta.ts'
 
 // The shared configuration, read as the build scripts read it.
@@ -15,12 +15,9 @@ const siteConfig = JSON.parse(readFileSync(new URL('./site.config.json', import.
 }
 
 // The addresses on GitHub that the pages may show, formed here so that the
-// application carries them as plain values. While no organisation is
-// configured both are null, and nothing in the built site names GitHub.
-const githubAddresses = {
-  organization: organizationAddress(siteConfig.github),
-  repositories: repositoryAddresses(siteConfig.github),
-}
+// application carries them as plain values. Until the source is public both
+// are null, and nothing in the built site names GitHub.
+const githubAddresses = shownAddresses(siteConfig.github)
 
 // The path the site is served under: "/" for a domain of its own, or
 // "/<repository-name>/" for a GitHub project page. Set with BASE_PATH.
