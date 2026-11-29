@@ -127,7 +127,7 @@ export const CONTRIBUTION = {
   headline: 'Every layer is open to contribution.',
   text: 'You don’t need to build the entire OS to contribute.',
   notYet:
-    'The contribution guide, code of conduct and issue templates are planned and will be published with the source. Until a licence is published, the terms under which a contribution would be accepted are not defined.',
+    'The contribution guide, code of conduct and issue forms are written and will be published with the source. Until a licence is published, the terms under which a contribution would be accepted are not defined.',
   areas: [
     { name: 'Kernel' },
     { name: 'Boot' },

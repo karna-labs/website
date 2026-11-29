@@ -6,15 +6,15 @@ KARNA OS is an early project. What exists runs in the emulator (QEMU); nothing h
 
 ## What is in place and what is not
 
-The project documents listed below do not exist yet. They are **Planned** and will be published with the source.
+The project's documents are written and are in the repositories. They become readable by everyone when the source is opened.
 
 | Document | Status |
 |---|---|
-| Contribution guide | **Planned** |
-| Code of conduct | **Planned** |
-| Security policy and a private address for reports | **Planned** |
-| Issue templates | **Planned** |
-| Governance | **Planned** |
+| Contribution guide | **Implemented**. In the main `karna` repository. |
+| Code of conduct | **Implemented**. The Contributor Covenant, in the main `karna` repository. |
+| Security policy | **In development**. The policy is written; the private address for reports is not set yet. |
+| Issue and pull-request forms | **Implemented**. In the `core` repository. |
+| Governance | **In development**. A short document says how the project is run today; the list of maintainers and how one joins it are not decided. |
 | Licence | **Planned**. No licence has been chosen yet. |
 
 Until a licence is published, the terms under which a contribution would be accepted are not defined. This page describes how contributing is intended to work, and the technical conventions, which are already real.

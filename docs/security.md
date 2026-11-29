@@ -78,7 +78,7 @@ The language model is treated as untrusted. It acts only through the bus, under 
 | Secure storage | **Planned** | App data is private to each app's user, but data on the device is not encrypted. |
 | Application isolation | **Implemented** | One Linux user per app, each in its own view of files, processes and network. |
 | Privacy controls | **Implemented** | Per-app permission switches, no network without a permission, and an assistant that runs on the device. Nothing further exists yet. |
-| Security disclosure process | **Planned** | See [Reporting a vulnerability](#reporting-a-vulnerability). |
+| Security disclosure process | **In development** | See [Reporting a vulnerability](#reporting-a-vulnerability). |
 
 ## Known limits
 
@@ -97,6 +97,6 @@ The language model is treated as untrusted. It acts only through the bus, under 
 
 ## Reporting a vulnerability
 
-A security policy and a private address for reports are **Planned**. They will be published with the source.
+The security policy is written and is in the main `karna` repository; it becomes readable when the source is opened. The private address for reports is **Planned**: it is not set yet.
 
 Until then no supported release exists. The system is a developer preview that runs in an emulator, and it should not be used to hold data that matters.
