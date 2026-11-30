@@ -48,7 +48,8 @@ export function buildLines(cloneUrl: string | null, directory: string): Terminal
 // Lines from a boot of the image, trimmed.
 export const BOOT_LINES: string[] = [
   'Run /init as init process',
-  'karna-boot: starting slot a',
+  'karna-boot: slot b is not verified: it holds no system',
+  'karna-boot: starting slot a, system version 20261130120354',
   'karna-init: KARNA OS init starting',
   'karna-init: bus: started (pid 96)',
   'karna-init: system: started (pid 97)',

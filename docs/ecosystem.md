@@ -47,7 +47,7 @@ The source of `karna`, `core` and `apps` is being prepared for public release.
 |---|---|---|
 | App store | **Planned** | A catalogue of signed packages, a review step, and a store app on the device. Installing an app from a package file through the interface is already **Implemented** in the emulator. |
 | A reference phone | **Planned** | Bring-up on a phone with good mainline Linux support: display, touch, Wi-Fi, audio, battery, then modem; then calls and messages (VoLTE in India), camera, GPU graphics. |
-| System updates over the network, verified boot, authenticated developer access | **Planned** | None of these exists yet. Signed system updates with rollback work in the emulator, applied by a developer command. |
+| System updates over the network, verified boot from the hardware up, authenticated developer access | **Planned** | None of these exists yet. The boot stage verifies the system it starts. Signed system updates with rollback work in the emulator, applied by a developer command. |
 | A security audit, then certification | **Planned** | For a device release. |
 
 ### Research

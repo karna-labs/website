@@ -59,7 +59,7 @@ export const STAGES: Stage[] = [
     items: [
       { name: 'App store', status: 'planned', note: 'A catalogue of signed packages, a review step, and a store app on the device. Installing an app from a package file through the interface already works in the emulator.' },
       { name: 'A reference phone', status: 'planned', note: 'A phone with good mainline Linux support: display, touch, Wi-Fi, audio, battery, then modem; then calls and messages, camera, GPU graphics.' },
-      { name: 'Updates, verified boot, developer access', status: 'planned', note: 'System updates delivered to the phone over the network, verified boot, and authenticated developer access. Signed system updates with rollback work in the emulator today, applied by a developer command.' },
+      { name: 'Updates, verified boot, developer access', status: 'planned', note: 'System updates delivered to the phone over the network, verified boot from the hardware up, and authenticated developer access. In the emulator today, signed system updates with rollback work, applied by a developer command, and the boot stage verifies the system it starts.' },
       { name: 'A security audit, then certification', status: 'planned', note: 'Before any device release.' },
     ],
   },

@@ -58,7 +58,7 @@ The Apps app has **Install from Downloads**. It lists the signed package files i
 
 ### A read-only system partition
 
-The system is mounted read-only. Everything the device remembers lives on a separate data partition. Installed files are owned by root and writable by nobody else.
+The system is mounted read-only, through a device that checks every block as it is read. The boot stage starts it only if its seal is signed with the sealing key. Everything the device remembers lives on a separate data partition. Installed files are owned by root and writable by nobody else.
 
 ### Shared storage and one-file hand-over
 
@@ -84,10 +84,12 @@ The language model is treated as untrusted. It acts only through the bus, under 
 | Capability-oriented design | **Research** | Today's model is named permissions checked per call, and tokens for single files. A capability-based foundation is an idea only. |
 | Sandboxing | **Implemented** | Namespaces, no capabilities and a system-call filter for every app. The filter lists what is refused; a filter that lists what is allowed is **Planned**. |
 | Explicit permissions | **Implemented** | Approved per app in the Apps app, or when an app asks at the moment it needs a permission. |
-| Secure boot direction | **Planned** | The system partition is not verified at boot. |
-| Signed system components | **Planned** | App packages are signed and checked today. The system image itself is not signed. |
+| A verified system | **Implemented** | The boot stage starts only a system whose seal is signed with the sealing key, and the kernel checks every block of it as it is read. The sealing key is a development key. |
+| Verified boot from the hardware up | **Planned** | Checking the kernel, its command line and the boot stage before they run, and refusing an older sealed system. Needs a phone. |
+| Signed system components | **In development** | App packages, system updates and the system image are signed and checked, with development keys. The kernel and the boot stage are not signed. |
 | Rollback | **Implemented** | Two system slots. A slot put on trial is kept only once the home screen stays up; otherwise the device starts the previous slot again. The running slot is read-only in the kernel, which stops mistakes; root can still undo that. A new system reaches a slot as a signed system update. |
-| Signed OTA updates | **In development** | Signed system updates work: an update key of their own, newer versions only, checked as written and read back, applied to the slot that is not running. They are applied by root with a developer command, with a development key; delivery over the network is **Planned**. |
+| Signed system updates | **Implemented** | An update key of their own, newer versions only, checked as written and read back, applied to the slot that is not running. Applied by root with a developer command, with a development key. |
+| System updates over the network | **Planned** | Nothing delivers updates yet. |
 | Secure storage | **Planned** | App data is private to each app's user, but data on the device is not encrypted. |
 | Application isolation | **Implemented** | One Linux user per app, each in its own view of files, processes and network. |
 | Privacy controls | **Implemented** | Per-app permission switches, no network without a permission, and an assistant that runs on the device. Nothing further exists yet. |
@@ -96,7 +98,7 @@ The language model is treated as untrusted. It acts only through the bus, under 
 ## Known limits
 
 - **The developer console is open.** The serial console is a root shell with no login, and development images run an SSH server for the developer key. Root passes every permission check on the bus and can read any file. Authenticated developer access is **Planned**.
-- **No verified boot.** The system partition is read-only but nothing checks it at boot.
+- **Verified boot starts at the boot stage.** It starts only a system whose seal is good, and the kernel checks every block as it is read. Nothing checks the kernel, its command line, the boot stage and the key it holds; in the emulator the host supplies them. An older sealed system can be put back by whoever can write the disks, and the sealing key is a development key.
 - **No disk encryption.** Whoever can read the storage reads everything without the PIN, including shared files.
 - **System updates are applied by hand.** Signed system updates are rolled back when they do not come up, but root applies them with a developer command, nothing delivers them over the network, and every image trusts a development update key. The kernel and the boot stage that chooses the slot are not updated.
 - **No limit on disk space.** An app's memory and processor time are limited, but its use of disk space is not. An app can fill the data partition.

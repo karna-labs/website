@@ -23,7 +23,7 @@ Every capability in this documentation carries one of four words.
 
 | Area | Status | Notes |
 |---|---|---|
-| Boot to a home screen in QEMU | **Implemented** | Linux 6.12 for ARM64, the project's own init as process 1, a read-only system partition and a separate data partition. |
+| Boot to a home screen in QEMU | **Implemented** | Linux 6.12 for ARM64, the project's own init as process 1, two system slots, the running one mounted read-only, and a separate data partition. |
 | Service bus | **Implemented** | Apps reach the system only through a bus that checks a permission on every call. |
 | System services | **Implemented** | System, settings, notifications, app manager, shared files and assistant, written in Rust. |
 | Interface | **Implemented** | A home screen, an app drawer, a notification shade, a lock screen and eleven apps, written in Flutter. |
@@ -37,7 +37,8 @@ Every capability in this documentation carries one of four words.
 | Sound and voice | **Planned** | The device has no audio. |
 | Signed system updates with rollback | **Implemented** | An update is written to the system slot that is not running and tried at the next restart; it is kept once the home screen stays up, and otherwise the device goes back to the previous system. Applied by a developer command. |
 | System updates over the network | **Planned** | Nothing delivers updates yet. |
-| Verified boot, disk encryption | **Planned** | See [security.md](security.md#known-limits). |
+| A verified system | **Implemented** | The boot stage starts only a system whose seal is good, and the kernel checks every block as it is read. |
+| Verified boot from the hardware up, disk encryption | **Planned** | See [security.md](security.md#known-limits). |
 | The project's own compositor, an app switcher | **Planned** | The current compositor is an interim one. |
 | A phone: display, touch, Wi-Fi, battery, modem, calls, messages, camera | **Planned** | The system has only run in the emulator. |
 | A microkernel or seL4-style foundation | **Research** | See [architecture.md](architecture.md#long-term-research-direction). |
@@ -49,7 +50,7 @@ Every capability in this documentation carries one of four words.
 - **A computer.** An Apple Silicon Mac, or a Linux host.
 - **On macOS:** Homebrew, to install Colima, Docker and QEMU. The image is built inside a Linux container, and QEMU runs the result.
 - **On Linux:** `make image` builds directly without a container. The apps are still built in a container, so Docker is needed, and QEMU for ARM64 (`qemu-system-aarch64`) runs the result.
-- **Disk space.** The setup command in [build.md](build.md#prerequisites) gives the virtual machine that runs the build containers a 60 GB disk. The build writes a 2 GB system image and, on first run, a 1 GB data image. The optional assistant model is a 470 MB download.
+- **Disk space.** The setup command in [build.md](build.md#prerequisites) gives the virtual machine that runs the build containers a 60 GB disk. The build writes the 2 GB system twice, plain and sealed. The first run adds two system slots of the same size and a 1 GB data image. Copies share their blocks, and empty space takes none, where the file system allows it. The optional assistant model is a 470 MB download.
 - **Time.** The first image build downloads Buildroot and compiles a toolchain, LLVM and the kernel. Expect one to two hours. Later builds only rebuild what changed.
 
 ## The repositories

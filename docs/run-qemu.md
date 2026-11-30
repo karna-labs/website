@@ -22,7 +22,7 @@ The script reads these environment variables:
 |---|---|---|
 | `KARNA_ACCEL` | `hvf`, `kvm` or `tcg` | `hvf` on Apple Silicon, otherwise `tcg` |
 | `KARNA_DISPLAY` | `window` or `none` | `window` |
-| `KARNA_IMAGES` | The directory holding `Image`, `boot.cpio.gz` and `rootfs.ext4` | `core/out/images` |
+| `KARNA_IMAGES` | The directory holding `Image`, `boot.cpio.gz` and `system.img` | `core/out/images` |
 | `KARNA_DATA` | The device's data disk | `core/out/data.img` |
 | `KARNA_SSH_PORT` | The port on your machine that `core/scripts/shell.sh` connects to | `2222` |
 | `KARNA_KERNEL_ARGS` | Extra words for the kernel command line | none |
@@ -30,11 +30,12 @@ The script reads these environment variables:
 
 ## What you see
 
-The terminal shows the kernel starting, the boot stage choosing a system slot, and then the project's init bringing up the services. These lines are from a boot of the image, trimmed:
+The terminal shows the kernel starting, the boot stage checking and choosing a system slot, and then the project's init bringing up the services. These lines are from a boot of the image, trimmed:
 
 ```text
 Run /init as init process
-karna-boot: starting slot a
+karna-boot: slot b is not verified: it holds no system
+karna-boot: starting slot a, system version 20261130120354
 karna-init: KARNA OS init starting
 karna-init: bus: started (pid 96)
 karna-init: system: started (pid 97)
@@ -93,6 +94,7 @@ With the device running, these scripts in `core/scripts/` act on it from a secon
 | `swipe.sh <x1> <y1> <x2> <y2> [milliseconds]` | Drags a finger across the screen. The drag takes 300 ms unless a time is given. Useful for turning the dial or pulling the shade down. |
 | `type.sh "text"` | Types text on the device's hardware keyboard, into whatever field has focus. Tap the field first with `tap.sh`. Lower-case letters, digits, spaces and common punctuation are supported. With `--enter` it presses Enter afterwards. |
 | `install-app.sh <name>` | Builds `apps/<name>`, packages and signs it with the developer key, and installs it on the running device. An app that is already installed is updated in place and keeps its data. `--no-build <name>` installs the bundle already in `core/out/apps`. `--remove <app-id>` uninstalls an app, for example `in.karna.notes`. |
+| `make-update.sh [file.ksu]` | Makes a signed system update from the sealed image of the last build. The default file is `core/out/update.ksu`. Apply it with `./core/scripts/shell.sh karna-update apply - < core/out/update.ksu` and restart the device. |
 | `push-file.sh <file> [folder]` | Copies a file from your computer into the device's shared storage, where apps such as Files and Gallery find it. Without a folder it goes into `Pictures`; a named folder such as `Documents` or `Pictures/Trip` is created if it is missing. An app that is open shows the file after it is reopened. |
 
 Examples:

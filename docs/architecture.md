@@ -14,6 +14,7 @@ service bus (karna-busd)                 identity from the kernel, permission pe
 system services                          settings, notifications, apps, files, assistant
 compositor (Weston, interim)             Wayland, 540x960 screen
 karna-init (PID 1)                       starts and supervises everything above
+karna-boot (initial RAM disk)            checks and chooses system slot A or B
 Linux kernel
 ```
 
@@ -105,7 +106,9 @@ Because there is no system-wide layer above the apps, the status line and the Ba
 
 ### Init
 
-`karna-init` is process 1. It mounts the early file systems, finds and mounts the data partition (formatting it on the first boot of a blank disk), and then starts the services listed in `/etc/karna/services.d`, in file-name order.
+The kernel first runs the boot stage, `karna-boot`, from a small RAM disk. It checks the seals of the two system slots, chooses one, has the kernel check every block of it as it is read, and hands over to `karna-init`.
+
+`karna-init` is process 1. It mounts the early file systems, finds and mounts the data partition (formatting it on the first boot of a blank disk), and then starts the services listed in `/etc/karna/services.d`, in file-name order. It also keeps a slot on trial once the home screen stays up.
 
 ```text
 # 30-example.service
@@ -134,7 +137,7 @@ By the time the app starts, nothing in its process tree runs as root. If the env
 
 | Place | On the device | What is there |
 |---|---|---|
-| System partition | `/`, read-only | Services, the apps shipped with the system (`/usr/lib/karna/apps`), fonts, trusted publisher keys (`/etc/karna/keys`), the assistant's model. |
+| System partition | `/`, read-only | Services, the apps shipped with the system (`/usr/lib/karna/apps`), fonts, trusted publisher keys (`/etc/karna/keys`), update keys (`/etc/karna/update-keys`), the sealing key (`/etc/karna/seal-keys`), the assistant's model. |
 | Data partition | `/data` | Everything the device remembers. System services reach their state through `/var/lib/karna`, which leads to `/data/karna`. |
 | Private app data | `/data/karna/apps/<exec>` | One directory per app, given to the app as its `HOME`. No other app can see it. |
 | Installed apps | `/data/apps/<exec>` | The code of apps installed on the device, and of updates to shipped apps. Read-only to the app. |
@@ -168,8 +171,8 @@ The interface follows a design language called Udaya, the sunrise. Karna was the
 | Item | Status | Notes |
 |---|---|---|
 | The project's own compositor | **Planned** | It replaces the interim one and makes a system-wide navigation layer, back and home gestures and an app switcher possible. |
-| System updates | **Implemented** | Signed updates to the system itself, written to the slot that is not running and kept only if it comes up, applied by root with a developer command. Delivery over the network is **Planned**. |
-| Verified boot | **Planned** | The system partition is read-only but is not verified at boot. |
+| System updates over the network | **Planned** | Nothing delivers updates yet. Signed system updates, written to the slot that is not running and kept only if they come up, are **Implemented**, applied by root with a developer command. |
+| Verified boot from the hardware up | **Planned** | Checking the kernel and the boot stage, which needs a phone. The boot stage already starts only a system whose seal is good, and the kernel checks every block as it is read. |
 | Authenticated developer access | **Planned** | Today the developer console is an open root shell. |
 | Network status and audio services | **Planned** | Audio is what voice needs. |
 | Hardware | **Planned** | A reference phone with good mainline Linux support: display, touch, Wi-Fi, sound, battery, then modem. |
@@ -208,11 +211,12 @@ karna/                     the main repository
   core/                    the core repository
     services/
       karna-init/            PID 1: early mounts, service supervisor, shutdown; also karnactl
+      karna-boot/            the boot stage, the seal and its checking
       karna-bus/             the broker karna-busd, a Rust client, karna-busctl
       karna-system/          in.karna.system
       karna-apps/            in.karna.apps: the app manager and the confinement launcher
       karna-settings/        in.karna.settings
-      karna-pkg/             the .kpk package format and the karna-pkg tool
+      karna-pkg/             the .kpk package and system update formats; karna-pkg and karna-update
       karna-notifications/   in.karna.notifications
       karna-assistant/       in.karna.assistant
       karna-files/           in.karna.files
@@ -223,7 +227,7 @@ karna/                     the main repository
     br2-external/          Buildroot external tree: packages, image configuration, root file system overlay
     scripts/               build, run, test and drive the device
     tools/                 the image build container and the Flutter build container
-    docs/                  the bus, apps, packages, security, assistant, design
+    docs/                  the bus, apps, packages, security, updates, assistant, design
     out/                   what the build writes; not tracked
   apps/                    the apps repository: one Flutter project for each app
     karna_home/              the home screen

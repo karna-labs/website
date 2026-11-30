@@ -116,7 +116,7 @@ export const PRINCIPLES: Principle[] = [
   {
     name: 'Security First',
     text: 'Sandboxing, capabilities, permission boundaries, secure updates and strong isolation.',
-    today: 'Every app is confined. Signed system updates are rolled back when they do not come up. Verified boot is not there yet.',
+    today: 'Every app is confined. Signed system updates are rolled back when they do not come up. The boot stage verifies the system it starts; nothing verifies the kernel and the boot stage yet.',
   },
 ]
 
@@ -128,6 +128,8 @@ export const RUNNING_TODAY: string[] = [
   'System services in Rust: system, settings, notifications, app manager, shared files, assistant.',
   'A home screen, app drawer, notification shade, lock screen and eleven apps.',
   'Signed app packages that install, update and uninstall on a running device.',
+  'Two system slots, with signed system updates that are rolled back when they do not come up.',
+  'A boot stage that starts only a system whose seal is good, with every block checked as it is read.',
   'An on-device assistant that opens apps and changes the theme or the language.',
   'An automated test suite and a boot test of the built image.',
 ]

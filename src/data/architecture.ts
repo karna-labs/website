@@ -79,11 +79,12 @@ export const LAYERS: Layer[] = [
     name: 'OS Core',
     summary: 'The Linux kernel initially, and the project’s own init above it.',
     parts: [
-      { name: 'karna-boot', detail: 'The boot stage. Chooses system slot A or B, counts each try of a slot on trial, and falls back to the other slot.', status: 'implemented' },
+      { name: 'karna-boot', detail: 'The boot stage. Starts only a system whose seal is good. Chooses system slot A or B, counts each try of a slot on trial, and falls back to the other slot.', status: 'implemented' },
       { name: 'karna-init', detail: 'Process 1. Starts and supervises every service, and keeps a slot on trial once the home screen stays up.', status: 'implemented' },
       { name: 'Linux kernel 6.12', detail: 'Built for ARM64.', status: 'implemented' },
-      { name: 'System image', detail: 'Built with Buildroot. Two read-only system slots and a separate data partition.', status: 'implemented' },
-      { name: 'Verified boot', detail: 'The system partition is not verified at boot today.', status: 'planned' },
+      { name: 'System image', detail: 'Built with Buildroot. Two system slots, the running one mounted read-only, and a separate data partition.', status: 'implemented' },
+      { name: 'A verified system', detail: 'The boot stage checks the signed seal of the system, and the kernel checks every block as it is read.', status: 'implemented' },
+      { name: 'Verified boot from the hardware up', detail: 'Checking the kernel and the boot stage. Nothing checks them yet.', status: 'planned' },
       { name: 'Pinned, reproducible builds', detail: 'Buildroot pinned to a tag so that builds repeat exactly.', status: 'planned' },
     ],
   },
@@ -184,6 +185,6 @@ export const HERO_STACK: HeroLayer[] = [
     detail: 'service bus · a permission check on every call',
     split: { name: 'Application', detail: 'eleven apps · one Linux user each' },
   },
-  { name: 'KARNA OS Core', detail: 'karna-init · Linux kernel 6.12' },
+  { name: 'KARNA OS Core', detail: 'karna-boot · karna-init · Linux kernel 6.12' },
   { name: 'ARM64 Hardware', detail: 'emulated in QEMU today' },
 ]

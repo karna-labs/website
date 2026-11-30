@@ -26,7 +26,7 @@ Nothing has yet run on a phone. Phases 1 to 3 are largely implemented in the emu
 | Buildroot | **Implemented** | The image is built with Buildroot and the project's external tree. Pinning Buildroot to a tag for repeatable builds is **Planned**. |
 | QEMU | **Implemented** | `make run` boots the image to the home screen. |
 | Custom init | **Implemented** | `karna-init` is process 1 and starts and supervises every service. |
-| Basic file system | **Implemented** | A read-only system partition and a separate data partition that is formatted on first boot. |
+| Basic file system | **Implemented** | Two system slots, the running one mounted read-only, with rollback from a slot that does not come up, and a separate data partition that is formatted on first boot. |
 | Basic networking | **Implemented** | A wired network with DHCP in the emulator. |
 
 ## Phase 2: System
@@ -45,6 +45,10 @@ Nothing has yet run on a phone. Phases 1 to 3 are largely implemented in the emu
 | App store | **Planned** | A catalogue of signed packages, a review step, and a store app to browse it, install and update. |
 | Limits on an app's memory and processor time | **Implemented** | Each app runs in a control group of its own: the home screen may use 768 MiB of memory, any other app 512 MiB, and no app more than two processors' worth of time. An app that runs out of memory is ended as a whole. The app cannot see or change its limits. |
 | Limits on an app's disk space | **Planned** | An app can still fill the data partition. |
+| Two system slots with rollback | **Implemented** | A slot put on trial is kept once the home screen stays up and given up on otherwise. |
+| Signed system updates | **Implemented** | Written to the slot that is not running, newer versions only, applied by root with a developer command. |
+| A verified system | **Implemented** | The boot stage starts only a system whose seal is good, and the kernel checks every block as it is read. The sealing key is a development key. |
+| Verified boot from the hardware up | **Planned** | Checking the kernel and the boot stage, and refusing an older sealed system. Needs a phone. |
 
 ## Phase 3: UI
 
@@ -116,7 +120,7 @@ See [ai.md](ai.md).
 | Reference phone | **Planned** | Follows hardware bring-up. |
 | Hardware partnerships | **Planned** | Not started. |
 | Production builds | **Planned** | Every image today is a development image with an open root console. |
-| OTA updates | **Planned** | Delivering system updates to the phone over the network. Signed system updates with rollback are **Implemented** in the emulator, applied by a developer command. |
+| System updates over the network | **Planned** | Delivering system updates to the phone over the network. Signed system updates with rollback are **Implemented** in the emulator, applied by a developer command. |
 | Security updates | **Planned** | Signed system updates can be applied by hand; nothing delivers them yet. A security audit is also **Planned**. |
 
 ## Beyond the phases
@@ -131,7 +135,7 @@ The current target is the Developer Edition: a complete system in the emulator t
 
 - installing apps from a catalogue;
 - delivering system updates (signed updates with rollback work, applied by hand);
-- verified boot;
+- verified boot from the hardware up (the boot stage already verifies the system it starts);
 - authenticated developer access in place of the open root console;
 - sound;
 - the project's own compositor, and with it back and home gestures and an app switcher;
