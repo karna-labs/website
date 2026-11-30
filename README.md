@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.svg">
+  <img alt="KARNA Website" src="brand/logo-light.svg" height="56">
+</picture>
+
 # KARNA OS website
 
 The public website of **KARNA OS** (Knowledgeable AI for Responsive Needs & Assistance), an operating system for mobile devices that is being built in public. The site explains what the project is, shows what runs today, publishes the roadmap, and carries the first pages of documentation.

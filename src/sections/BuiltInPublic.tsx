@@ -3,6 +3,7 @@ import { ConfiguredButton, DocButton, OutButton, SourceButton } from '../compone
 import { Reveal } from '../components/Reveal'
 import { Section } from '../components/Section'
 import { StatusChip } from '../components/StatusChip'
+import { BRAND_TILES } from '../data/brand'
 import { KARNA_LINKS, ORGANIZATION_URL, PROFILE_URL, REPOSITORY_URLS, SOURCE_PUBLIC } from '../data/config'
 import { BUILT_IN_PUBLIC } from '../data/content'
 import { ECOSYSTEM, ECOSYSTEM_INTRO, type EcosystemEntry } from '../data/ecosystem'
@@ -28,6 +29,7 @@ function Repository({ entry }: { entry: EcosystemEntry }) {
   const exists = entry.source.kind !== 'planned'
   return (
     <li className="flex flex-col px-5 py-5 md:px-6">
+      <img src={BRAND_TILES[entry.brand]} alt="" width={40} height={40} loading="lazy" className={`mb-4 h-10 w-10 ${exists ? '' : 'opacity-70'}`} />
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         {url === null ? (
           <span className={`font-mono text-[0.95rem] font-medium ${exists ? 'text-ink' : 'text-ink-2'}`}>{entry.name}</span>
