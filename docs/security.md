@@ -86,8 +86,8 @@ The language model is treated as untrusted. It acts only through the bus, under 
 | Explicit permissions | **Implemented** | Approved per app in the Apps app, or when an app asks at the moment it needs a permission. |
 | Secure boot direction | **Planned** | The system partition is not verified at boot. |
 | Signed system components | **Planned** | App packages are signed and checked today. The system image itself is not signed. |
-| Rollback | **Implemented** | Two system slots. A slot put on trial is kept only once the home screen stays up; otherwise the device starts the previous slot again. The running slot is read-only in the kernel, which stops mistakes; root can still undo that. A slot is put on trial by hand today. |
-| Signed OTA updates | **In development** | Signed system updates, written to the slot that is not running. There is no way yet to deliver one. |
+| Rollback | **Implemented** | Two system slots. A slot put on trial is kept only once the home screen stays up; otherwise the device starts the previous slot again. The running slot is read-only in the kernel, which stops mistakes; root can still undo that. A new system reaches a slot as a signed system update. |
+| Signed OTA updates | **In development** | Signed system updates work: an update key of their own, newer versions only, checked as written and read back, applied to the slot that is not running. They are applied by root with a developer command, with a development key; delivery over the network is **Planned**. |
 | Secure storage | **Planned** | App data is private to each app's user, but data on the device is not encrypted. |
 | Application isolation | **Implemented** | One Linux user per app, each in its own view of files, processes and network. |
 | Privacy controls | **Implemented** | Per-app permission switches, no network without a permission, and an assistant that runs on the device. Nothing further exists yet. |
@@ -98,7 +98,7 @@ The language model is treated as untrusted. It acts only through the bus, under 
 - **The developer console is open.** The serial console is a root shell with no login, and development images run an SSH server for the developer key. Root passes every permission check on the bus and can read any file. Authenticated developer access is **Planned**.
 - **No verified boot.** The system partition is read-only but nothing checks it at boot.
 - **No disk encryption.** Whoever can read the storage reads everything without the PIN, including shared files.
-- **No signed system updates.** The device falls back to the previous system slot when a new one does not come up, but a slot is put on trial by hand: there is no way yet to deliver a signed update to the system itself. The kernel and the boot stage that chooses the slot are outside the slots.
+- **System updates are applied by hand.** Signed system updates are rolled back when they do not come up, but root applies them with a developer command, nothing delivers them over the network, and every image trusts a development update key. The kernel and the boot stage that chooses the slot are not updated.
 - **No limit on disk space.** An app's memory and processor time are limited, but its use of disk space is not. An app can fill the data partition.
 - **The system-call filter is a list of what is refused.** Every other call is allowed, so a flaw in the kernel behind an ordinary call can still be reached from an app. A refused call is not recorded anywhere.
 - **The `network` permission is all or nothing.** An app that holds it is on the device's network with no further rule.

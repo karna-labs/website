@@ -168,7 +168,7 @@ The interface follows a design language called Udaya, the sunrise. Karna was the
 | Item | Status | Notes |
 |---|---|---|
 | The project's own compositor | **Planned** | It replaces the interim one and makes a system-wide navigation layer, back and home gestures and an app switcher possible. |
-| System updates | **In development** | Signed updates to the system itself, written to the slot that is not running. The two system slots, and falling back from a slot that does not come up, are **Implemented**; a slot is put on trial by hand. |
+| System updates | **Implemented** | Signed updates to the system itself, written to the slot that is not running and kept only if it comes up, applied by root with a developer command. Delivery over the network is **Planned**. |
 | Verified boot | **Planned** | The system partition is read-only but is not verified at boot. |
 | Authenticated developer access | **Planned** | Today the developer console is an open root shell. |
 | Network status and audio services | **Planned** | Audio is what voice needs. |

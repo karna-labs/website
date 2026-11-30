@@ -99,7 +99,7 @@ export const FEATURES: Feature[] = [
       heading: 'Planned',
       lines: [
         planned('The project’s own compositor, with an app switcher and a system-wide navigation layer.'),
-        planned('The project’s own update system: signed system updates, written to the other of two system slots. The slots, and falling back from a slot that does not come up, already work.'),
+        planned('Delivering system updates over the network. Signed system updates, written to the other of two system slots and rolled back if they do not come up, already work, applied by a developer command.'),
       ],
     },
     stack: [

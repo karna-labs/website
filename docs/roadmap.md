@@ -13,7 +13,7 @@ Nothing has yet run on a phone. Phases 1 to 3 are largely implemented in the emu
 | The project as separate repositories (core, apps, website) under the main karna repository | **Implemented** | The system, the apps and the website each have a repository of their own, and the main one records the versions of them that work together. |
 | Architecture | **Implemented** | The layers described in [architecture.md](architecture.md) are built and run together. |
 | Development environment | **Implemented** | The image builds in a container on an Apple Silicon Mac or directly on a Linux host, and runs in QEMU. |
-| Documentation | **Implemented** | The core repository documents the bus, apps, packages, confinement, the assistant and the design language. |
+| Documentation | **Implemented** | The core repository documents the bus, apps, packages, confinement, system updates, the assistant and the design language. |
 | Governance | **In development** | The contribution guide, the code of conduct and the security policy are published in the organisation's `.github` repository on GitHub. A short governance document is written and will be published with the source. The list of maintainers and the address for private reports are not decided. |
 | Licensing | **Implemented** | The project is licensed under the Apache License 2.0. A `LICENSE` file with its text and a `NOTICE` file are at the root of each of the four repositories. |
 
@@ -116,8 +116,8 @@ See [ai.md](ai.md).
 | Reference phone | **Planned** | Follows hardware bring-up. |
 | Hardware partnerships | **Planned** | Not started. |
 | Production builds | **Planned** | Every image today is a development image with an open root console. |
-| OTA updates | **Planned** | Signed system updates delivered to the phone. Underneath, the two system slots with rollback are **Implemented** in the emulator, and signed updates written to the other slot are **In development**. |
-| Security updates | **Planned** | There is no way yet to deliver a signed update to the system itself. A security audit is also **Planned**. |
+| OTA updates | **Planned** | Delivering system updates to the phone over the network. Signed system updates with rollback are **Implemented** in the emulator, applied by a developer command. |
+| Security updates | **Planned** | Signed system updates can be applied by hand; nothing delivers them yet. A security audit is also **Planned**. |
 
 ## Beyond the phases
 
@@ -130,7 +130,7 @@ See [ai.md](ai.md).
 The current target is the Developer Edition: a complete system in the emulator that a developer can build apps for, install them on and use day to day. Everything in it can be built and verified without phone hardware. Still open:
 
 - installing apps from a catalogue;
-- signed system updates (the two system slots with rollback underneath them work);
+- delivering system updates (signed updates with rollback work, applied by hand);
 - verified boot;
 - authenticated developer access in place of the open root console;
 - sound;

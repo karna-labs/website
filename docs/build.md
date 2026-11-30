@@ -86,7 +86,7 @@ The image packs whatever app builds are in `core/out/apps` at the time. It does 
 
 The first `make image` downloads Buildroot and compiles a toolchain, LLVM and the kernel. Expect one to two hours. Later builds only rebuild what changed.
 
-The first build also creates two developer keys in `core/out/dev`, which is not tracked: an SSH key that lets `core/scripts/shell.sh` log in to images built on this machine, and a package key that signs the apps you install with `core/scripts/install-app.sh`. The public half of each is built into the image.
+The first build also creates three developer keys in `core/out/dev`, which is not tracked: an SSH key that lets `core/scripts/shell.sh` log in to images built on this machine, a package key that signs the apps you install with `core/scripts/install-app.sh`, and an update key that signs the system updates you make with `core/scripts/make-update.sh`. The public half of each is built into the image.
 
 ## What the build produces
 
@@ -95,8 +95,12 @@ Everything is written under `core/out/`.
 | File | What it is |
 |---|---|
 | `core/out/images/Image` | The Linux kernel for ARM64 (12 MB). |
+| `core/out/images/boot.cpio.gz` | The boot stage (1 MB): the first program the kernel runs. It chooses which of the two system slots to start. |
 | `core/out/images/rootfs.ext4` | The whole system as an ext4 image, mounted read-only (2 GB): services, apps, fonts, the assistant's model. |
 | `core/out/data.img` | The device's own data as an ext4 image (1 GB): settings, notes, shared files, installed apps. It is made on first run, not by the build, and is kept across rebuilds. |
+| `core/out/data.system-a.img` | System slot A: a copy of `rootfs.ext4`, replaced whenever a new build is there. Made on first run. |
+| `core/out/data.system-b.img` | System slot B, empty until a system update is written to it. Made on first run. |
+| `core/out/data.boot.img` | Boot control: which slot to start (1 MB). Made on first run. |
 | `core/out/apps/<name>` | The build of one app, which the image build copies into the system. |
 | `core/out/packages/<name>.kpk` | A signed app package, written when you install an app with `core/scripts/install-app.sh`. |
 
@@ -175,7 +179,7 @@ It lists what failed at the end and exits non-zero if anything did. To run one h
 make boot-test
 ```
 
-This boots the built image in QEMU on a blank data disk of its own (`core/out/boot-test-data.img`), so it never touches your device's data and also exercises the first boot. It needs the image and the apps to be built, and no other virtual device running.
+This boots the built image in QEMU on a device of its own (`core/out/boot-test-data.img` and the slot and record files beside it), so it never touches your device's data and also exercises the first boot. It needs the image and the apps to be built, no other virtual device running, about 6 GB of free disk space, and Docker or `debugfs` to change the test images.
 
 It checks the running system:
 
@@ -189,6 +193,8 @@ It checks the running system:
 - the assistant acts on commands in several languages;
 - a signed update installs and a tampered package is refused;
 - a package file in Downloads installs by the rules: an older version, a file changed since it was listed, a link and an unknown publisher are refused, and an approval is kept or asked for again as it should be;
+- a system slot that has no init, or whose home screen never starts, is given up on, and the device goes back to the other slot;
+- a signed, newer system update is written, started and kept; one with another key, an older version, damage, or stopped half-way is not;
 - the device powers off cleanly.
 
 Neither command runs in continuous integration, because the boot test needs a built image, which takes a long time to make, and QEMU. Both are run by hand. Continuous integration of the `core` repository is **Implemented**: on every push and pull request, GitHub Actions runs the Rust services' tests with no compiler warnings allowed, the SDK packages' checks and the translation check. Continuous integration of the `apps` repository is **Planned**.

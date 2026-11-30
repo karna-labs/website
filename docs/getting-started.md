@@ -35,8 +35,8 @@ Every capability in this documentation carries one of four words.
 | Limits on an app's memory and processor time | **Implemented** | Each app runs in a control group of its own. Limits on disk space are **Planned**. |
 | A prompt when an app first needs a permission | **Implemented** | The Apps app asks the person, Allow or Don't allow. Permissions can also be changed with switches in the Apps app. |
 | Sound and voice | **Planned** | The device has no audio. |
-| Two system slots with rollback | **Implemented** | A slot put on trial is started a few times and kept once the home screen stays up; otherwise the device goes back to the previous slot. A slot is put on trial by hand. |
-| Signed system updates | **In development** | Written to the slot that is not running. |
+| Signed system updates with rollback | **Implemented** | An update is written to the system slot that is not running and tried at the next restart; it is kept once the home screen stays up, and otherwise the device goes back to the previous system. Applied by a developer command. |
+| System updates over the network | **Planned** | Nothing delivers updates yet. |
 | Verified boot, disk encryption | **Planned** | See [security.md](security.md#known-limits). |
 | The project's own compositor, an app switcher | **Planned** | The current compositor is an interim one. |
 | A phone: display, touch, Wi-Fi, battery, modem, calls, messages, camera | **Planned** | The system has only run in the emulator. |

@@ -116,7 +116,7 @@ export const PRINCIPLES: Principle[] = [
   {
     name: 'Security First',
     text: 'Sandboxing, capabilities, permission boundaries, secure updates and strong isolation.',
-    today: 'Every app is confined, and the device falls back to the previous system when a new one does not come up. Verified boot and signed system updates are not there yet.',
+    today: 'Every app is confined. Signed system updates are rolled back when they do not come up. Verified boot is not there yet.',
   },
 ]
 

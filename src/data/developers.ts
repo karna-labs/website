@@ -47,10 +47,11 @@ export function buildLines(cloneUrl: string | null, directory: string): Terminal
 
 // Lines from a boot of the image, trimmed.
 export const BOOT_LINES: string[] = [
-  'Run /sbin/init as init process',
+  'Run /init as init process',
+  'karna-boot: starting slot a',
   'karna-init: KARNA OS init starting',
-  'karna-init: bus: started (pid 95)',
-  'karna-init: system: started (pid 96)',
+  'karna-init: bus: started (pid 96)',
+  'karna-init: system: started (pid 97)',
   'karna-busd: listening on /run/karna/bus.sock',
   'karna-system: serving in.karna.system',
   'karna-settings: serving in.karna.settings',

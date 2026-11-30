@@ -22,20 +22,22 @@ The script reads these environment variables:
 |---|---|---|
 | `KARNA_ACCEL` | `hvf`, `kvm` or `tcg` | `hvf` on Apple Silicon, otherwise `tcg` |
 | `KARNA_DISPLAY` | `window` or `none` | `window` |
-| `KARNA_IMAGES` | The directory holding `Image` and `rootfs.ext4` | `core/out/images` |
+| `KARNA_IMAGES` | The directory holding `Image`, `boot.cpio.gz` and `rootfs.ext4` | `core/out/images` |
 | `KARNA_DATA` | The device's data disk | `core/out/data.img` |
 | `KARNA_SSH_PORT` | The port on your machine that `core/scripts/shell.sh` connects to | `2222` |
+| `KARNA_KERNEL_ARGS` | Extra words for the kernel command line | none |
 | `KARNA_QEMU_ARGS` | Extra arguments appended to the QEMU command line | none |
 
 ## What you see
 
-The terminal shows the kernel starting and then the project's init bringing up the services. These lines are from a boot of the image, trimmed:
+The terminal shows the kernel starting, the boot stage choosing a system slot, and then the project's init bringing up the services. These lines are from a boot of the image, trimmed:
 
 ```text
-Run /sbin/init as init process
+Run /init as init process
+karna-boot: starting slot a
 karna-init: KARNA OS init starting
-karna-init: bus: started (pid 95)
-karna-init: system: started (pid 96)
+karna-init: bus: started (pid 96)
+karna-init: system: started (pid 97)
 karna-busd: listening on /run/karna/bus.sock
 karna-system: serving in.karna.system
 karna-settings: serving in.karna.settings
@@ -59,13 +61,15 @@ Every app has the same ground at the bottom of its screen, with Back and Home.
 
 The device keeps everything it remembers in one file, `core/out/data.img`: installed apps, app data, settings, notes and shared files. The file is created empty on first use, formatted by the device on its first boot, and kept across image rebuilds. It is a sparse file of 1 GB, so it takes no space until the device writes to it.
 
+Beside it are the two system slots, `core/out/data.system-a.img` and `core/out/data.system-b.img`, and the record of which one to start, `core/out/data.boot.img`. When the built image is not the one last put in slot A, `make run` puts the new build in slot A and starts that. A system update is written to the slot that is not running.
+
 To start again with a factory-fresh device, power the device off and delete the file:
 
 ```bash
 rm core/out/data.img
 ```
 
-The next `make run` creates a new one, and the language chooser appears again.
+The next `make run` creates a new one, resets the slots and the record with it, and the language chooser appears again.
 
 ## Leaving the emulator
 

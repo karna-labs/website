@@ -71,7 +71,7 @@ export const LAYERS: Layer[] = [
       { name: 'Network', detail: 'A network status service.', status: 'planned' },
       { name: 'Voice', detail: 'An audio service, and voice input and output on top of it.', status: 'planned' },
       { name: 'Memory', detail: 'What the assistant remembers, under the person’s control.', status: 'planned' },
-      { name: 'Updates', detail: 'Signed system updates, written to the system slot that is not running. In development.', status: 'in-development' },
+      { name: 'Updates', detail: 'Signed system updates, written to the system slot that is not running and kept only if it comes up. Applied by a developer command; delivery over the network is planned.', status: 'implemented' },
     ],
   },
   {
