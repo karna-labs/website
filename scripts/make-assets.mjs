@@ -20,8 +20,7 @@
 //   web/icon-192.png          -> public/icon-192.png
 //   web/icon-512.png          -> public/icon-512.png             also the maskable icon
 //   web/og-image.png          -> public/og-image.png             the link preview
-//   website/logo-dark.svg     -> brand/logo-dark.svg             the README's logo
-//   website/logo-light.svg    -> brand/logo-light.svg
+//   website/icon.svg          -> brand/icon.svg                  the README's logo
 //
 // From the screenshots, 540x960 each:
 //
@@ -66,8 +65,7 @@ const BRAND_FILES = [
   ['web/icon-192.png', 'public/icon-192.png'],
   ['web/icon-512.png', 'public/icon-512.png'],
   ['web/og-image.png', 'public/og-image.png'],
-  ['website/logo-dark.svg', 'brand/logo-dark.svg'],
-  ['website/logo-light.svg', 'brand/logo-light.svg'],
+  ['website/icon.svg', 'brand/icon.svg'],
 ]
 
 // ---------------------------------------------------------------------------

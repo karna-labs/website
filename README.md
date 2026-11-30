@@ -1,7 +1,4 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.svg">
-  <img alt="KARNA Website" src="brand/logo-light.svg" height="56">
-</picture>
+<img src="brand/icon.svg" width="72" height="72" alt="KARNA Website">
 
 # KARNA OS website
 
