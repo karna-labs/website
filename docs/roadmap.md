@@ -116,8 +116,8 @@ See [ai.md](ai.md).
 | Reference phone | **Planned** | Follows hardware bring-up. |
 | Hardware partnerships | **Planned** | Not started. |
 | Production builds | **Planned** | Every image today is a development image with an open root console. |
-| OTA updates | **Planned** | Signed system updates with A/B slots and rollback. |
-| Security updates | **Planned** | There is no way yet to deliver an update to the system itself. A security audit is also **Planned**. |
+| OTA updates | **Planned** | Signed system updates delivered to the phone. Underneath, the two system slots with rollback are **Implemented** in the emulator, and signed updates written to the other slot are **In development**. |
+| Security updates | **Planned** | There is no way yet to deliver a signed update to the system itself. A security audit is also **Planned**. |
 
 ## Beyond the phases
 
@@ -130,7 +130,7 @@ See [ai.md](ai.md).
 The current target is the Developer Edition: a complete system in the emulator that a developer can build apps for, install them on and use day to day. Everything in it can be built and verified without phone hardware. Still open:
 
 - installing apps from a catalogue;
-- signed system updates with rollback;
+- signed system updates (the two system slots with rollback underneath them work);
 - verified boot;
 - authenticated developer access in place of the open root console;
 - sound;

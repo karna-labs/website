@@ -71,7 +71,7 @@ export const LAYERS: Layer[] = [
       { name: 'Network', detail: 'A network status service.', status: 'planned' },
       { name: 'Voice', detail: 'An audio service, and voice input and output on top of it.', status: 'planned' },
       { name: 'Memory', detail: 'What the assistant remembers, under the person’s control.', status: 'planned' },
-      { name: 'Updates', detail: 'Signed system updates with A/B slots and rollback.', status: 'planned' },
+      { name: 'Updates', detail: 'Signed system updates, written to the system slot that is not running. In development.', status: 'in-development' },
     ],
   },
   {
@@ -79,9 +79,10 @@ export const LAYERS: Layer[] = [
     name: 'OS Core',
     summary: 'The Linux kernel initially, and the project’s own init above it.',
     parts: [
-      { name: 'karna-init', detail: 'Process 1. Starts and supervises every service.', status: 'implemented' },
+      { name: 'karna-boot', detail: 'The boot stage. Chooses system slot A or B, counts each try of a slot on trial, and falls back to the other slot.', status: 'implemented' },
+      { name: 'karna-init', detail: 'Process 1. Starts and supervises every service, and keeps a slot on trial once the home screen stays up.', status: 'implemented' },
       { name: 'Linux kernel 6.12', detail: 'Built for ARM64.', status: 'implemented' },
-      { name: 'System image', detail: 'Built with Buildroot. A read-only system partition and a separate data partition.', status: 'implemented' },
+      { name: 'System image', detail: 'Built with Buildroot. Two read-only system slots and a separate data partition.', status: 'implemented' },
       { name: 'Verified boot', detail: 'The system partition is not verified at boot today.', status: 'planned' },
       { name: 'Pinned, reproducible builds', detail: 'Buildroot pinned to a tag so that builds repeat exactly.', status: 'planned' },
     ],

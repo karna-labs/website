@@ -75,8 +75,8 @@ You do not need to build the whole system to contribute. A translation review ne
 
 | Area | What exists today |
 |---|---|
-| Kernel | Linux 6.12 for ARM64, as Buildroot configures it for QEMU. The project's image configuration adds no kernel options of its own. |
-| Boot | `karna-init`, the project's own process 1, which mounts the data partition and supervises the services. Verified boot is **Planned**. |
+| Kernel | Linux 6.12 for ARM64, as Buildroot configures it for QEMU, with a few options of the project's own: processor-time limits for apps and an initial RAM disk for the boot stage. |
+| Boot | `karna-boot`, the project's boot stage, which chooses one of two system slots and falls back from one that does not come up; then `karna-init`, the project's own process 1, which mounts the data partition and supervises the services. Verified boot is **Planned**. |
 | System services | Six services on the bus (system, settings, notifications, apps, files, assistant) and the broker, in Rust. Network status and audio services are **Planned**. |
 | Security | App confinement with namespaces, a system-call filter that lists what is refused, and limits on each app's memory and processor time. A filter that lists what is allowed, and limits on disk space, are **Planned**. |
 | UI | The home screen, app drawer, notification shade and lock screen, on an interim compositor. The project's own compositor is **Planned**. |
