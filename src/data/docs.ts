@@ -48,6 +48,7 @@ export const DOC_CATEGORIES: DocCategory[] = [
     name: 'Developers',
     text: 'Writing apps and services against the platform.',
     topics: [
+      { name: 'The developer ecosystem', slug: 'ecosystem' },
       { name: 'SDK', slug: 'architecture', anchor: 'the-sdk-and-the-shared-ui-package' },
       { name: 'APIs' },
       { name: 'Application development' },
@@ -95,4 +96,5 @@ export const DOC_ORDER: string[] = [
   'ai',
   'contributing',
   'roadmap',
+  'ecosystem',
 ]

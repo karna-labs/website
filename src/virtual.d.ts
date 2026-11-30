@@ -3,13 +3,15 @@
 declare const __SITE_URL__: string
 
 /**
- * The address of the project's organisation on GitHub and of each of its
- * repositories, formed by the build from site.config.json. Both are null
- * while the configuration names no organisation.
+ * The addresses on GitHub that the pages may show, formed by the build from
+ * site.config.json: the organisation's, its profile repository's, and each
+ * public repository's. A private repository's address is null, and all of
+ * them are null while the configuration names no organisation.
  */
 declare const __GITHUB_ADDRESSES__: {
   organization: string | null
-  repositories: { main: string; core: string; apps: string; website: string } | null
+  profile: string | null
+  repositories: { main: string | null; core: string | null; apps: string | null; website: string | null }
 }
 
 declare module 'virtual:docs/index' {

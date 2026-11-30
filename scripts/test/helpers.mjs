@@ -21,18 +21,27 @@ export const PROJECT_PAGE = { base: '/website/', siteUrl: `https://${ORGANIZATIO
 
 const REPOSITORIES = { main: 'karna', core: 'core', apps: 'apps', website: 'website' }
 
-// The "github" part of a configuration that names the organisation.
-export const GITHUB_WITH_ORGANIZATION = { organization: ORGANIZATION, repositories: REPOSITORIES, sourcePublic: false }
+// The "github" part of a configuration that names the organisation, with
+// every repository private.
+export const GITHUB_WITH_ORGANIZATION = {
+  organization: ORGANIZATION,
+  repositories: REPOSITORIES,
+  publicRepositories: [],
+  sourcePublic: false,
+}
+
+// The values that make a custom domain active, with an example domain.
+export const ACTIVE_DOMAIN = { customDomain: 'example.org', customDomainActive: true }
 
 // As the site is configured before the organisation is decided: none named,
-// so no GitHub address anywhere.
+// so no GitHub address anywhere, and no custom domain.
 export const DEFAULT_CONFIG = {
   name: 'KARNA OS',
   fullName: 'Knowledgeable AI for Responsive Needs & Assistance',
-  website: 'https://karnaos.io',
-  customDomain: 'karnaos.io',
+  website: 'https://example.org',
+  customDomain: null,
   customDomainActive: false,
-  github: { organization: null, repositories: REPOSITORIES, sourcePublic: false },
+  github: { organization: null, repositories: REPOSITORIES, publicRepositories: [], sourcePublic: false },
   documents: { contributing: null, codeOfConduct: null, securityPolicy: null, goodFirstIssues: null, discussions: null },
   community: { discord: null, matrix: null, forum: null, meetings: null },
   project: { status: 'Early Development', license: 'TBD', version: '0.1.0' },
@@ -40,7 +49,7 @@ export const DEFAULT_CONFIG = {
 
 // The page the build produces: the application's shell with its metadata.
 // `base` and `siteUrl` are what BASE_PATH and SITE_URL were for the build.
-export function shellHtml({ base = '/', siteUrl = 'https://karnaos.io', head = '', body = '<div id="root"></div>' } = {}) {
+export function shellHtml({ base = '/', siteUrl = 'https://example.org', head = '', body = '<div id="root"></div>' } = {}) {
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -82,7 +91,7 @@ export function shellHtml({ base = '/', siteUrl = 'https://karnaos.io', head = '
 // The returned object has the paths, and helpers to change files and to run
 // the scripts with the same BASE_PATH and SITE_URL.
 export function makeProject(options = {}) {
-  const { docs = ['build.md', 'getting-started.md'], config = {}, base = '/', siteUrl = 'https://karnaos.io' } = options
+  const { docs = ['build.md', 'getting-started.md'], config = {}, base = '/', siteUrl = 'https://example.org' } = options
   const root = mkdtempSync(join(tmpdir(), 'karna-site-'))
   const dist = join(root, 'dist')
 

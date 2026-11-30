@@ -4,7 +4,7 @@ The public website of **KARNA OS** (Knowledgeable AI for Responsive Needs & Assi
 
 It is a static site: React, TypeScript and Vite, with no server and no third-party requests. It is published with GitHub Pages at `https://karna-labs.github.io/website/`.
 
-This is the `website` repository of the project. KARNA OS is kept in four repositories: `karna`, the main one, which ties the others together; `core`, the system and the SDK; `apps`, the eleven apps; and this one. This repository is public. The other three are private: the operating system's source is still being prepared for public release. The site needs none of the others to build. In a clone of the main repository made with its submodules, this repository is the folder `website/`, and `make website` and `make website-dev` at the top of that clone build it and serve it.
+This is the `website` repository of the project. KARNA OS is developed by KARNA Labs, the project's organisation on GitHub, `karna-labs`, and is kept in four repositories: `karna`, the main one, which ties the others together; `core`, the system and the SDK; `apps`, the eleven apps; and this one. The organisation's `.github` repository holds its profile page and the policies every repository shares. This repository and `.github` are public. The other three are private: the operating system's source is still being prepared for public release. The site needs none of the others to build. In a clone of the main repository made with its submodules, this repository is the folder `website/`, and `make website` and `make website-dev` at the top of that clone build it and serve it.
 
 ## Philosophy
 
@@ -34,7 +34,7 @@ npm run build
 
 This checks the types, builds the site into `dist/`, and then runs `scripts/postbuild.mjs`, which adds what a static host needs (see [What the build adds](#what-the-build-adds)).
 
-Two environment variables decide the address the site is built for. Both are optional when building for a domain of its own.
+Two environment variables decide the address the site is built for. Without them the site is built for the path `/` and for the address in `website` in `site.config.json`, which is right for a local look at the build; the workflow sets both for the address the site is published at.
 
 | Variable | Meaning | Default |
 | --- | --- | --- |
@@ -131,15 +131,16 @@ Everything below is in `site.config.json`.
 | --- | --- | --- |
 | `name` | The project's short name. | Shown in the header and the footer. |
 | `fullName` | What the name stands for. | Shown in the footer. |
-| `website` | The address the project intends to use. | Used as the site's address when `SITE_URL` is not set, as in a local build. |
-| `customDomain` | The domain the site is meant to be served from, with no scheme and no path. | Nothing until `customDomainActive` is true. |
-| `customDomainActive` | `true` only once DNS and GitHub Pages are set up for `customDomain`. | When true, the workflow builds for `https://<customDomain>` at the path `/`, and the build writes `dist/CNAME`. When false, the workflow builds for the project page and no `CNAME` is written. |
-| `github.organization` | The name of the project's organisation on GitHub, by itself, or `null` while it is not decided. | Every GitHub link, the clone command and the addresses in the documentation pages are formed from it, and shown once `sourcePublic` is true. See [GitHub addresses](#github-addresses). |
+| `website` | The address the site is published at, `https://karna-labs.github.io/website`. | Used as the site's address when `SITE_URL` is not set, as in a local build. |
+| `customDomain` | A domain of the site's own, with no scheme and no path, or `null` while there is none. It is `null`: no custom domain is chosen. | Nothing until `customDomainActive` is true. |
+| `customDomainActive` | `true` only once a `customDomain` is set and DNS and GitHub Pages are set up for it. It cannot be `true` while `customDomain` is `null`. | When true, the workflow builds for `https://<customDomain>` at the path `/`, and the build writes `dist/CNAME`. When false, the workflow builds for the project page and no `CNAME` is written. |
+| `github.organization` | The name of the project's organisation on GitHub, by itself, or `null` while it is not decided. It is `karna-labs`. | Every GitHub link, the clone command and the addresses in the documentation pages are formed from it. The organisation's page is linked whenever it is set. See [GitHub addresses](#github-addresses). |
 | `github.repositories` | The name of each repository inside the organisation: `main` (the main repository, `karna`), `core`, `apps` and `website`. | The second half of every repository address, and the names shown in "The ecosystem". The folder name in the `cd` command shown to developers is the `main` one. |
-| `github.sourcePublic` | `true` once the source repositories are public. It cannot be `true` while `organization` is `null`. | While false, the site says the source is being prepared for public release, shows no GitHub address and no GitHub link anywhere; Issues, Discussions and Good First Issues are not linked even if they are set. When true, the GitHub links, the clone command and those links appear. |
-| `documents.contributing` | The address of the contribution guide, `CONTRIBUTING.md` in the main `karna` repository. | The "Contributing Guide" button appears. |
-| `documents.codeOfConduct` | The address of the code of conduct, `CODE_OF_CONDUCT.md` in the main `karna` repository. | The "Code of Conduct" button appears. |
-| `documents.securityPolicy` | The address of the security policy, `SECURITY.md` in the main `karna` repository. | The "Security policy" button appears. |
+| `github.publicRepositories` | The keys of `github.repositories` (`main`, `core`, `apps`, `website`) whose repositories are public now, as a list. It is `["website"]`. It must be `[]` while `organization` is `null`. | A listed repository's address is shown: its name in "The ecosystem" is a link, and its `{{repo:...}}` token in the documentation pages becomes its address. |
+| `github.sourcePublic` | `true` once all the source repositories are public. It cannot be `true` while `organization` is `null`. | While false, the site says the operating system's source is being prepared for public release, and only the organisation and the repositories in `publicRepositories` are linked; Discussions and Good First Issues are not linked even if they are set. When true, every repository's address, the clone command and those links appear. |
+| `documents.contributing` | The address of the contribution guide, `CONTRIBUTING.md` in the organisation's `.github` repository. | The "Contributing Guide" button appears. |
+| `documents.codeOfConduct` | The address of the code of conduct, `CODE_OF_CONDUCT.md` in the organisation's `.github` repository. | The "Code of Conduct" button appears. |
+| `documents.securityPolicy` | The address of the security policy, `SECURITY.md` in the organisation's `.github` repository. | The "Security policy" button appears. |
 | `documents.goodFirstIssues` | The address of the list of issues suited to a first contribution. | The "Good First Issues" button appears, once `sourcePublic` is true. |
 | `documents.discussions` | The address of GitHub Discussions. | The Discussions buttons and the community entry become links, once `sourcePublic` is true. |
 | `community.discord`, `community.matrix`, `community.forum`, `community.meetings` | The address of each community channel. | The channel becomes a link in the community section. Until then it is listed as planned. |
@@ -151,32 +152,36 @@ An address set under `documents` or `community` is accepted by `npm run verify` 
 
 ## GitHub addresses
 
-The project is four repositories under one organisation on GitHub. The site never has one of their addresses written into it. Each is formed, in `scripts/lib/github.mjs`, from two values of `site.config.json`:
+The project is a set of repositories under one organisation on GitHub. The site never has one of their addresses written into it. Each is formed, in `scripts/lib/github.mjs`, from two values of `site.config.json`:
 
 ```
 https://github.com/<github.organization>/<github.repositories.*>
 ```
 
-| What the site shows | The address it is formed from |
-| --- | --- |
-| "View on GitHub" in the hero, "GitHub" in the header and the footer, the first button of "Built in public", "Explore GitHub" at the end of the page | the main repository |
-| The clone command in the developers section | the main repository |
-| Each name in "The ecosystem" | that repository |
-| Issues | the core repository, where the project's issue forms are (once `sourcePublic` is true) |
+The organisation's profile repository is the one exception to the configured names: GitHub reads an organisation's profile from a public repository that must be called `.github`, so its address is `https://github.com/<github.organization>/.github`.
 
-The organisation is `karna-labs`. Three of the four repositories are still private, and a private repository's address answers "not found" to a reader, so `sourcePublic` is false and the site shows none of these addresses today.
+A private repository's address answers "not found" to a reader, so the site shows an address only where it answers:
 
-**While `github.sourcePublic` is false** (and while `github.organization` is `null`, when no address can be formed at all), the site shows no address. Nothing is rendered as a link that leads nowhere or to a guessed address:
+| What the site shows | The address | When |
+| --- | --- | --- |
+| "GitHub" in the header and the footer, "KARNA Labs" in the footer, the organisation's address in "Built in public", "KARNA Labs on GitHub" in the hero and in "Built in public" | the organisation | whenever `github.organization` is set |
+| `.github` in "The ecosystem" | the profile repository | whenever `github.organization` is set |
+| Each other name in "The ecosystem" | that repository | when the repository is public: `sourcePublic` is true or its key is in `publicRepositories` |
+| "View on GitHub" in the hero, the first button of "Built in public", "Explore GitHub" at the end of the page, the clone command in the developers section | the main repository | when the main repository is public |
+| Issues | the core repository's issues | when the core repository is public |
+
+The organisation is `karna-labs`. Today `publicRepositories` is `["website"]` and `sourcePublic` is false, so the site links the organisation, `.github` and `website`, and shows `karna`, `core` and `apps` as names with the note "private until the source opens".
+
+**While the main repository is private** (and while `github.organization` is `null`, when no address can be formed at all), nothing is rendered as a link that leads nowhere or to a guessed address:
 
 - the "View on GitHub" and "Explore GitHub" buttons become a quiet chip that reads "Source: opening soon" and is not a control;
-- "GitHub" in the header and the footer is plain text with the note "opening soon";
-- "Built in public" says that the repositories are not open yet, lists them in "The ecosystem" by name with no links, and shows no address;
+- "Built in public" says which parts are public and that the operating system's source is being prepared for public release;
 - the developers section leaves the clone command out;
-- `npm run verify` fails if any shipped file names an address on `github.com`.
+- with no organisation, "GitHub" in the header and the footer is plain text with the note "opening soon", and `npm run verify` fails if any shipped file names an address on `github.com`.
 
-Set `github.sourcePublic` to `true`, with `github.organization` set, and all of these become links again, with nothing else to change.
+Add a repository's key to `publicRepositories` when it becomes public, or set `github.sourcePublic` to `true` when all of them are, and the links appear with nothing else to change.
 
-**In the documentation pages**, a repository's address is written as a token: `{{repo:main}}`, `{{repo:core}}`, `{{repo:apps}}` or `{{repo:website}}`. When the source is public, the build replaces the token with the address. Until then, the build replaces whatever holds the token with the sentence "The repository's address will be published here when the source is opened.": a fenced code block as a whole, and in running text the sentence the token is in. So a token belongs in a code block or in a sentence of a paragraph or a list item, not in a table or a heading. `plugins/repo-tokens.mjs` does this and describes it in full, and `scripts/test/repo-tokens.test.mjs` tests it, including that every page of `docs/` reads whole in both states.
+**In the documentation pages**, a repository's address is written as a token: `{{repo:main}}`, `{{repo:core}}`, `{{repo:apps}}` or `{{repo:website}}`. When the repository is public, the build replaces the token with the address. While it is private, the build replaces whatever holds the token with the sentence "The repository's address will be published here when the source is opened.": a fenced code block as a whole, and in running text the sentence the token is in. So a token belongs in a code block or in a sentence of a paragraph or a list item, not in a table or a heading. `plugins/repo-tokens.mjs` does this and describes it in full, and `scripts/test/repo-tokens.test.mjs` tests it, including that every page of `docs/` reads whole in both states.
 
 ## What the build adds
 
@@ -221,7 +226,7 @@ The workflow gives a run no more than it needs:
 
 ### The project-page address
 
-Until the custom domain is active, GitHub serves the site as the project page of the `website` repository:
+GitHub serves the site as the project page of the `website` repository:
 
 ```
 https://karna-labs.github.io/website/
@@ -229,17 +234,19 @@ https://karna-labs.github.io/website/
 
 The site is therefore built with the base path `/website/`, and every internal link and asset address carries it. The workflow works both values out, from the name of the repository it runs in and from what GitHub Pages reports; nothing needs to be set by hand, and `github.organization` in `site.config.json` plays no part in it. `npm run verify` fails a build in which a link leaves the base path out.
 
-Crawlers read `robots.txt` only at the root of a host, so on a project page the file has no effect. It takes effect with the custom domain.
+Crawlers read `robots.txt` only at the root of a host, so on a project page the file has no effect. It would take effect with a custom domain.
 
-### The custom domain
+### A custom domain
 
-The intended domain is `karnaos.io`. It is in `site.config.json` as `customDomain`, with `customDomainActive` set to `false`: the site does not use the domain until the steps below are done. The records are the ones GitHub documents for Pages; confirm them against GitHub's current documentation ("Managing a custom domain for your GitHub Pages site") before creating them.
+No custom domain is chosen. `customDomain` in `site.config.json` is `null` and `customDomainActive` is `false`, so the site is built for the project page and no `CNAME` file is written. To give the site a domain of its own later, follow the steps below. The records are the ones GitHub documents for Pages; confirm them against GitHub's current documentation ("Managing a custom domain for your GitHub Pages site") before creating them.
 
-1. **Set the domain in the repository.** In **Settings → Pages → Custom domain**, enter `karnaos.io` and save. GitHub recommends doing this before creating the DNS records, and verifying the domain for the organisation as well (in the organisation's settings, under **Pages**), so that nobody else can claim it.
+1. **Set the domain in the configuration, still inactive.** Set `customDomain` to the domain, with no scheme and no path (for example `example.org`), and leave `customDomainActive` at `false`.
 
-2. **Create the DNS records** with the domain's DNS provider.
+2. **Set the domain in the repository.** In **Settings → Pages → Custom domain**, enter your domain and save. GitHub recommends doing this before creating the DNS records, and verifying the domain for the organisation as well (in the organisation's settings, under **Pages**), so that nobody else can claim it.
 
-   For the apex domain (`karnaos.io`), four `A` records:
+3. **Create the DNS records** with the domain's DNS provider.
+
+   For the apex domain, four `A` records:
 
    | Type | Name | Value |
    | --- | --- | --- |
@@ -263,37 +270,37 @@ The intended domain is `karnaos.io`. It is in `site.config.json` as `customDomai
    | --- | --- | --- |
    | `CNAME` | `www` | `karna-labs.github.io` |
 
-   With both in place, GitHub redirects `www.karnaos.io` to `karnaos.io`.
+   With both in place, GitHub redirects the `www` name of your domain to the apex.
 
-3. **Wait for the certificate.** The Pages settings show the result of the DNS check. Once it passes, GitHub requests a certificate for the domain. DNS changes can take up to a day to be seen everywhere; the certificate usually follows within the hour.
+4. **Wait for the certificate.** The Pages settings show the result of the DNS check. Once it passes, GitHub requests a certificate for the domain. DNS changes can take up to a day to be seen everywhere; the certificate usually follows within the hour.
 
-4. **Enforce HTTPS.** When the option becomes available in the Pages settings, tick **Enforce HTTPS**.
+5. **Enforce HTTPS.** When the option becomes available in the Pages settings, tick **Enforce HTTPS**.
 
-5. **Only then, switch the site over.** Set `customDomainActive` to `true` in `site.config.json` and push to `main`. The site is now built for `https://karnaos.io` at the path `/`, and its canonical links, sitemap and link previews use that address.
+6. **Only then, switch the site over.** Set `website` to `https://` followed by your domain and `customDomainActive` to `true` in `site.config.json`, and push to `main`. The site is then built for your domain at the path `/`, and its canonical links, sitemap and link previews use that address.
 
-One thing to know about the time between steps 1 and 5. As soon as the domain is saved in step 1, GitHub serves the site at the root of the domain and redirects the `github.io` address to it, but the published build was made for the path `/website/`, so its pages cannot find their style sheets and scripts. Start the workflow by hand after step 1 (**Actions → Deploy to GitHub Pages → Run workflow**). It sees where Pages now serves the site, builds for that address, and prints a warning as a reminder that `customDomainActive` is still false. Step 5 then makes the change permanent.
+One thing to know about the time between steps 2 and 6. As soon as the domain is saved in step 2, GitHub serves the site at the root of the domain and redirects the `github.io` address to it, but the published build was made for the path `/website/`, so its pages cannot find their style sheets and scripts. Start the workflow by hand after step 2 (**Actions → Deploy to GitHub Pages → Run workflow**). It sees where Pages now serves the site, builds for that address, and prints a warning as a reminder that `customDomainActive` is still false. Step 6 then makes the change permanent.
 
-If `customDomainActive` is set to `true` while the repository's Pages settings have no custom domain, the workflow stops with an error and publishes nothing.
+If `customDomainActive` is set to `true` while `customDomain` is `null`, the build and the workflow stop with an error. If it is `true` while the repository's Pages settings have no custom domain, the workflow stops with an error and publishes nothing.
 
 ### Why the CNAME file is written by the build
 
 On GitHub Pages a file named `CNAME` at the root of a published site names the site's domain. If such a file were committed in `public/`, every build would carry it, including builds made for the project page while the domain does not resolve yet. A site published from a branch would then send its visitors to a domain that does not answer.
 
-So the file is not committed. `scripts/postbuild.mjs` writes `dist/CNAME` only when `customDomainActive` is true, removes one that has arrived in `dist/` by any other way while it is false, and `npm run verify` fails a build in which the file and the setting disagree.
+So the file is not committed. `scripts/postbuild.mjs` writes `dist/CNAME` only when `customDomainActive` is true, which needs a `customDomain`; it removes one that has arrived in `dist/` by any other way while it is false, and `npm run verify` fails a build in which the file and the setting disagree. With `customDomain` at `null`, as now, no `CNAME` is ever written.
 
 When a site is deployed by a workflow, as this one is, GitHub takes the domain from the repository's Pages settings and does not read the file. The file matters when the contents of `dist/` are published from a branch or on another host that reads it. Writing it from the configuration keeps `dist/` right in both cases.
 
 ## Before the source opens
 
-The organisation, `karna-labs`, exists on GitHub with the four repositories in it. This repository is public and its site is published. The other three, `karna`, `core` and `apps`, are private: the operating system's source is still being prepared for public release. That is why `github.sourcePublic` is `false`, and why the `documents.*` entries are `null`: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md` are in the private `karna` repository, where a link to them would not answer. No community channel exists, so the `community.*` entries are `null` too.
+The organisation, `karna-labs`, exists on GitHub with the four repositories in it and its profile repository, `.github`. This repository and `.github` are public, and the site is published. The other three, `karna`, `core` and `apps`, are private: the operating system's source is still being prepared for public release. That is why `github.publicRepositories` is `["website"]` and `github.sourcePublic` is `false`. `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md` are published in `.github`, and the `documents.*` entries for them point there. No community channel exists, so the `community.*` entries are `null`.
 
 The steps that are done are ticked. Go through the rest when the source is opened:
 
 - [x] Create the organisation on GitHub with the four repositories in it, named as `github.repositories` names them, and set `github.organization` to the organisation's name. The site shows GitHub addresses formed from it.
 - [x] Choose a licence, add it to the repositories, and set `project.license` to its identifier. The licence is the Apache License 2.0, `Apache-2.0`.
 - [ ] Make the `karna`, `core` and `apps` repositories public.
-- [ ] Set `github.sourcePublic` to `true`.
-- [ ] Set `documents.contributing`, `documents.codeOfConduct` and `documents.securityPolicy` to the addresses of `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md` in the main `karna` repository.
+- [x] Publish `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md` in the organisation's public `.github` repository, and set `documents.contributing`, `documents.codeOfConduct` and `documents.securityPolicy` to their addresses there.
+- [ ] Set `github.sourcePublic` to `true` (or add each repository's key to `github.publicRepositories` as it opens).
 - [ ] If Discussions are wanted, enable them on a repository of the organisation and set `documents.discussions` to their address there.
 - [ ] Re-read every status label on the site, in `src/data/` and in `docs/`, against `docs/ROADMAP.md` in the main `karna` repository. Anything that has changed since the site was written must change here too.
 - [ ] Run `npm run build` and `npm run verify`, and open the site with `npm run preview`. Check that every GitHub link leads to a page that answers.
@@ -308,7 +315,7 @@ Changes to the website are welcome: corrections, clearer wording, accessibility 
 - Before proposing a change, run `npm run lint`, `npm run typecheck`, `npm run build`, `npm run verify` and `node --test scripts/test`.
 - Check the result at a phone's width and with the keyboard alone, and with reduced motion turned on.
 
-The contribution guide of the project as a whole is `CONTRIBUTING.md` in the main `karna` repository. It says which repository a change belongs in, and how a change that spans repositories is made: a change to the system and the page of this site that describes it are two pull requests, followed by one in `karna`.
+The contribution guide of the project as a whole is `CONTRIBUTING.md` in the organisation's `.github` repository. It says which repository a change belongs in, and how a change that spans repositories is made: a change to the system and the page of this site that describes it are two pull requests, followed by one in `karna`.
 
 ## Third-party material
 
@@ -318,7 +325,7 @@ The other npm dependencies keep their own licences as well. `package-lock.json` 
 
 ## Licence
 
-KARNA OS and this website are licensed under the Apache License 2.0 (`Apache-2.0`). The licence's text is in [`LICENSE`](LICENSE) and the project's copyright notice in [`NOTICE`](NOTICE), at the root of this repository, as they are in each of the project's four repositories.
+KARNA OS and this website are licensed under the Apache License 2.0 (`Apache-2.0`). The licence's text is in [`LICENSE`](LICENSE) and the project's copyright notice in [`NOTICE`](NOTICE), at the root of this repository, as they are in each of the project's repositories.
 
 Contributions are accepted under the same licence. As its section 5 says, what you submit to the project is under the Apache License 2.0 unless you say otherwise. No separate contributor agreement exists.
 

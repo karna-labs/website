@@ -1,7 +1,7 @@
-// The project's repositories: the four that exist and the two that are
-// planned. The names of the four come from the configuration, so that a
-// repository is called here what it is called on GitHub. The planned ones
-// match the table of repositories in the main repository's README.
+// The project's repositories: the ones that exist and the two that are
+// planned. The names of the configured ones come from the configuration, so
+// that a repository is called here what it is called on GitHub. The planned
+// ones match the table of repositories in the main repository's README.
 
 import type { RepositoryKey } from '../../scripts/lib/github.mjs'
 import { KARNA_CONFIG } from './config'
@@ -9,8 +9,11 @@ import { KARNA_CONFIG } from './config'
 export interface EcosystemEntry {
   /** The repository's name. */
   name: string
-  /** Which of the configured repositories it is. Absent for one that does not exist yet. */
-  key?: RepositoryKey
+  /**
+   * Where its address comes from: one of the configured repositories, the
+   * organisation's profile repository, or none for one that does not exist yet.
+   */
+  source: { kind: 'repository'; key: RepositoryKey } | { kind: 'profile' } | { kind: 'planned' }
   /** What sets it apart from the others, in two or three words. */
   role: string
   text: string
@@ -21,45 +24,54 @@ export interface EcosystemEntry {
 const names = KARNA_CONFIG.github.repositories
 
 export const ECOSYSTEM_INTRO =
-  'KARNA OS is more than one codebase. The system, the apps and this website each have a repository of their own, and a main repository ties them together.'
+  'KARNA OS is more than one codebase. The system, the apps and this website each have a repository of their own, a main repository ties them together, and the organisation’s .github repository holds the policies they share. Two more repositories are planned, for the tools that app developers will use.'
 
 export const ECOSYSTEM: EcosystemEntry[] = [
   {
     name: names.main,
-    key: 'main',
+    source: { kind: 'repository', key: 'main' },
     role: 'The main repository',
     text: 'Ties the rest together: the versions of the other repositories that work together, the roadmap, the documents of the project as a whole, and a Makefile that drives everything from the top.',
     stack: 'Make, shell',
   },
   {
     name: names.core,
-    key: 'core',
+    source: { kind: 'repository', key: 'core' },
     role: 'The system',
-    text: 'The image build, the init, the service bus, the system services, the SDK that apps are built on, and the build, run and test scripts.',
+    text: 'The image build, the init, the service bus, the system services, the SDK that apps are built on (karna_sdk and karna_ui), and the build, run and test scripts.',
     stack: 'Rust, Buildroot; the SDK in Dart',
   },
   {
     name: names.apps,
-    key: 'apps',
+    source: { kind: 'repository', key: 'apps' },
     role: 'The apps',
     text: 'The eleven apps that ship with the system, each with its translations.',
     stack: 'Flutter, Dart',
   },
   {
     name: names.website,
-    key: 'website',
+    source: { kind: 'repository', key: 'website' },
     role: 'This site',
     text: 'The website you are reading and its documentation pages.',
     stack: 'React, TypeScript',
   },
   {
-    name: 'ide',
-    role: 'An IDE',
-    text: 'An IDE for building apps. It does not exist yet.',
+    name: '.github',
+    source: { kind: 'profile' },
+    role: 'The organisation',
+    text: 'The organisation’s profile page and the policies shared by every repository: the security policy, the code of conduct, the contribution guide, support, and the issue forms.',
+    stack: 'Markdown',
   },
   {
     name: 'tools',
-    role: 'Developer tools',
-    text: 'Other tools for app developers. It does not exist yet.',
+    source: { kind: 'planned' },
+    role: 'Command-line tool',
+    text: 'The karna command-line tool for app developers: one command for what are separate scripts today, to create, build, package, install and run an app. It does not exist yet.',
+  },
+  {
+    name: 'ide',
+    source: { kind: 'planned' },
+    role: 'KARNA IDE',
+    text: 'An environment for building KARNA apps, with a translation editor, a live preview of screens and a device panel, working through the karna tool. Its form is not decided. It does not exist yet.',
   },
 ]

@@ -8,7 +8,7 @@ import { dirname, join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { ADDRESS_PENDING, substituteRepositoryTokens } from '../../plugins/repo-tokens.mjs'
-import { githubProblems, organizationAddress, repositoryAddresses, shownAddresses } from '../lib/github.mjs'
+import { githubProblems, isPublicRepository, organizationAddress, profileRepositoryAddress, repositoryAddresses, shownAddresses } from '../lib/github.mjs'
 import { GITHUB_WITH_ORGANIZATION } from './helpers.mjs'
 
 const DOCS = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', 'docs')
@@ -52,22 +52,58 @@ test('forms no address while no organisation is configured', () => {
   assert.equal(repositoryAddresses(WITHOUT_ORGANIZATION), null)
 })
 
-test('shows an address only once the source is public', () => {
-  const stillPrivate = { ...GITHUB_WITH_ORGANIZATION, sourcePublic: false }
-  assert.deepEqual(shownAddresses(stillPrivate), { organization: null, repositories: null })
-  const open = { ...GITHUB_WITH_ORGANIZATION, sourcePublic: true }
-  assert.deepEqual(shownAddresses(open), { organization: 'https://github.com/karna-fixture', repositories: ADDRESSES })
-  assert.deepEqual(shownAddresses({ ...WITHOUT_ORGANIZATION, sourcePublic: false }), { organization: null, repositories: null })
+const NONE_SHOWN = { main: null, core: null, apps: null, website: null }
+
+test('shows the organisation whenever it is configured, and a repository only while it is public', () => {
+  const allPrivate = { ...GITHUB_WITH_ORGANIZATION, publicRepositories: [], sourcePublic: false }
+  assert.deepEqual(shownAddresses(allPrivate), {
+    organization: 'https://github.com/karna-fixture',
+    profile: 'https://github.com/karna-fixture/.github',
+    repositories: NONE_SHOWN,
+  })
+
+  const websiteOnly = { ...GITHUB_WITH_ORGANIZATION, publicRepositories: ['website'] }
+  assert.deepEqual(shownAddresses(websiteOnly).repositories, { ...NONE_SHOWN, website: 'https://github.com/karna-fixture/website' })
+  assert.equal(isPublicRepository(websiteOnly, 'website'), true)
+  assert.equal(isPublicRepository(websiteOnly, 'main'), false)
+
+  const open = { ...GITHUB_WITH_ORGANIZATION, publicRepositories: ['website'], sourcePublic: true }
+  assert.deepEqual(shownAddresses(open).repositories, ADDRESSES)
+  assert.equal(isPublicRepository(open, 'core'), true)
+
+  assert.deepEqual(shownAddresses({ ...WITHOUT_ORGANIZATION, sourcePublic: false }), {
+    organization: null,
+    profile: null,
+    repositories: NONE_SHOWN,
+  })
+  assert.equal(profileRepositoryAddress(WITHOUT_ORGANIZATION), null)
 })
 
 test('accepts both states of the configuration and says what is wrong with any other', () => {
   assert.deepEqual(githubProblems(GITHUB_WITH_ORGANIZATION), [])
+  assert.deepEqual(githubProblems({ ...GITHUB_WITH_ORGANIZATION, publicRepositories: ['website', 'core'] }), [])
   assert.deepEqual(githubProblems(WITHOUT_ORGANIZATION), [])
   assert.equal(githubProblems(undefined).length, 1)
   assert.match(githubProblems({ ...WITHOUT_ORGANIZATION, organization: 'two--hyphens' })[0], /"github\.organization"/)
   assert.match(githubProblems({ ...WITHOUT_ORGANIZATION, organization: '-leading' })[0], /"github\.organization"/)
   assert.match(githubProblems({ ...WITHOUT_ORGANIZATION, sourcePublic: true })[0], /cannot be true while "github\.organization" is null/)
-  assert.equal(githubProblems({ organization: null, sourcePublic: false }).length, 4)
+  assert.equal(githubProblems({ organization: null, sourcePublic: false }).length, 5)
+})
+
+test('says what is wrong with the list of public repositories', () => {
+  assert.match(
+    githubProblems({ ...GITHUB_WITH_ORGANIZATION, publicRepositories: undefined })[0],
+    /"github\.publicRepositories" must be a list/,
+  )
+  assert.match(githubProblems({ ...GITHUB_WITH_ORGANIZATION, publicRepositories: 'website' })[0], /must be a list/)
+  const unknown = githubProblems({ ...GITHUB_WITH_ORGANIZATION, publicRepositories: ['website', '.github', 'karna'] })
+  assert.equal(unknown.length, 2)
+  assert.match(unknown[0], /lists "\.github", which is not one of the repositories: "main", "core", "apps", "website"/)
+  assert.match(unknown[1], /lists "karna", which is not one of the repositories/)
+  assert.match(
+    githubProblems({ ...WITHOUT_ORGANIZATION, publicRepositories: ['website'] })[0],
+    /"github\.publicRepositories" must be empty while "github\.organization" is null/,
+  )
 })
 
 test('with an organisation, every token becomes the address of its repository', () => {
@@ -141,6 +177,34 @@ test('without an organisation, a list item keeps its marker and a block in a lis
     substituteRepositoryTokens(page, null),
     [`1. ${ADDRESS_PENDING}`, '2. Clone your fork:', '', `   ${ADDRESS_PENDING}`, '', `- See \`core/README.md\`. ${ADDRESS_PENDING}`].join('\n'),
   )
+})
+
+test('a public repository becomes its address while a private one becomes the plain sentence', () => {
+  const shown = { ...NONE_SHOWN, website: 'https://github.com/karna-fixture/website' }
+  const page = [
+    'The site is at {{repo:website}}. The source is at {{repo:main}}.',
+    '',
+    '```bash',
+    'git clone {{repo:website}}',
+    '```',
+    '',
+    '```bash',
+    'git clone --recurse-submodules {{repo:main}}',
+    '```',
+  ].join('\n')
+  assert.equal(
+    substituteRepositoryTokens(page, shown),
+    [
+      `The site is at https://github.com/karna-fixture/website. ${ADDRESS_PENDING}`,
+      '',
+      '```bash',
+      'git clone https://github.com/karna-fixture/website',
+      '```',
+      '',
+      ADDRESS_PENDING,
+    ].join('\n'),
+  )
+  assert.equal(substituteRepositoryTokens(page, NONE_SHOWN), substituteRepositoryTokens(page, null))
 })
 
 test('leaves a page without tokens exactly as it is', () => {

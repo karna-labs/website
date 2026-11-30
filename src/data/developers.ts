@@ -11,12 +11,9 @@ export interface TerminalLine {
 export const DEVELOPERS = {
   headline: 'Build the OS with us.',
   text: 'KARNA OS is being built in public. Developers can explore the architecture, run the system, build services, create applications and contribute to the platform.',
-  // Shown while the repositories have no address to clone from.
+  // Shown while the main repository is private, so has no address to clone from.
   noAddressNote:
-    'The repositories are private until the public release. These are the steps from the main repository’s README, run from the top folder of a clone; the clone command will be shown here when the source is opened.',
-  // Shown while the repositories have an address but are still private.
-  privateNote:
-    'The repositories are private until the public release. These are the steps from the main repository’s README; the clone step works once the repositories open.',
+    'The operating system’s repositories are private until the public release. These are the steps from the main repository’s README, run from the top folder of a clone; the clone command will be shown here when the source is opened.',
   buildNote:
     'The first image build downloads Buildroot and compiles a toolchain, LLVM and the kernel. Expect one to two hours. Later builds only rebuild what changed. On a Linux host the image builds directly, without a container.',
 } as const

@@ -55,7 +55,7 @@ export const SECURITY_GOALS: SecurityGoal[] = [
   { name: 'Signed system components', status: 'planned', note: 'App packages are signed and checked today. The system image itself is not signed.' },
   { name: 'Signed OTA updates', status: 'planned', note: 'There is no way yet to deliver an update to the system itself. Signed updates with rollback are part of the planned platform.' },
   { name: 'Secure storage', status: 'planned', note: 'App data is private to each app’s user, but data on the device is not encrypted.' },
-  { name: 'Security disclosure process', status: 'in-development', note: 'The security policy is written and will be published with the source. The private address for reports is not set yet.' },
+  { name: 'Security disclosure process', status: 'implemented', note: 'The security policy is published in the organisation’s .github repository on GitHub. Reports are made privately with “Report a vulnerability” on the Security tab of the public website repository. Response times are not agreed yet.' },
   { name: 'Capability-oriented design', status: 'research', note: 'Today’s model is named permissions checked per call, and tokens for single files. A capability-based foundation is an idea only.' },
 ]
 

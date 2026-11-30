@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import { GITHUB_WITH_ORGANIZATION, ORGANIZATION_URL, PROJECT_PAGE, REPOSITORY, makeProject, shellHtml } from './helpers.mjs'
+import { ACTIVE_DOMAIN, GITHUB_WITH_ORGANIZATION, ORGANIZATION_URL, PROJECT_PAGE, REPOSITORY, makeProject, shellHtml } from './helpers.mjs'
 
 const projects = []
 
@@ -56,7 +56,7 @@ test('passes on a good build under a base path', () => {
 })
 
 test('passes with the custom domain active and its CNAME in place', () => {
-  const site = builtProject({ config: { customDomainActive: true } })
+  const site = builtProject({ config: ACTIVE_DOMAIN })
   assertPasses(site)
 })
 
@@ -78,11 +78,11 @@ test('finds a sitemap that does not list exactly the routes', () => {
   const site = builtProject()
   site.write('docs/security.md', '# Security\n')
   site.write('dist/docs/security/index.html', site.read('dist/index.html'))
-  assertFails(site, /sitemap\.xml: does not list https:\/\/karnaos\.io\/docs\/security\//)
+  assertFails(site, /sitemap\.xml: does not list https:\/\/example\.org\/docs\/security\//)
 
   site.remove('docs/security.md')
   site.remove('docs/build.md')
-  assertFails(site, /sitemap\.xml: lists https:\/\/karnaos\.io\/docs\/build\/, which is not a route of this build/)
+  assertFails(site, /sitemap\.xml: lists https:\/\/example\.org\/docs\/build\/, which is not a route of this build/)
 })
 
 test('finds a sitemap built for another address', () => {
@@ -203,7 +203,7 @@ test('allows the site itself and the identifier hosts', () => {
   site.write(
     'dist/assets/chunk.js',
     [
-      'export const home="https://karnaos.io/docs/";',
+      'export const home="https://example.org/docs/";',
       'export const names=["http://www.w3.org/1999/xlink","https://schema.org","https://ogp.me/ns#","http://www.sitemaps.org/schemas/sitemap/0.9"];',
     ].join(''),
   )
@@ -242,6 +242,8 @@ test('allows every address under the configured organisation', () => {
       `export const guide="${ORGANIZATION_URL.replace('karna-fixture', 'Karna-Fixture')}/karna/blob/main/CONTRIBUTING.md";`,
       `export const apps="${ORGANIZATION_URL}/apps";`,
       `export const website="${ORGANIZATION_URL}/website";`,
+      `export const profile="${ORGANIZATION_URL}/.github";`,
+      `export const policy="${ORGANIZATION_URL}/.github/blob/main/SECURITY.md";`,
     ].join(''),
   )
   assertPasses(site)
@@ -296,24 +298,24 @@ test('holds a link set in the configuration to the organisation rule when it is 
 
 test('finds a CNAME left behind while the custom domain is not active', () => {
   const site = builtProject()
-  site.write('dist/CNAME', 'karnaos.io\n')
+  site.write('dist/CNAME', 'example.org\n')
   assertFails(site, /CNAME: is present although the custom domain is not active/)
 })
 
 test('finds a missing or wrong CNAME while the custom domain is active', () => {
-  const site = builtProject({ config: { customDomainActive: true } })
+  const site = builtProject({ config: ACTIVE_DOMAIN })
   site.remove('dist/CNAME')
-  assertFails(site, /CNAME is missing although the custom domain karnaos\.io is active/)
+  assertFails(site, /CNAME is missing although the custom domain example\.org is active/)
 
-  site.write('dist/CNAME', 'www.karnaos.io\n')
-  assertFails(site, /CNAME: must contain exactly "karnaos\.io"; it contains "www\.karnaos\.io"/)
+  site.write('dist/CNAME', 'www.example.org\n')
+  assertFails(site, /CNAME: must contain exactly "example\.org"; it contains "www\.example\.org"/)
 })
 
 test('finds a robots.txt that the post-build step has not completed', () => {
   const site = builtProject()
   site.write('dist/robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: __SITEMAP_URL__\n')
   const result = assertFails(site, /robots\.txt: still carries the marker __SITEMAP_URL__/)
-  assert.match(result.stderr, /must have the one line "Sitemap: https:\/\/karnaos\.io\/sitemap\.xml"/)
+  assert.match(result.stderr, /must have the one line "Sitemap: https:\/\/example\.org\/sitemap\.xml"/)
 })
 
 const METADATA = [
@@ -338,14 +340,14 @@ for (const [name, tag, message] of METADATA) {
 test('finds metadata that points at a missing file or at another address', () => {
   const site = builtProject()
   site.remove('dist/og-image.png')
-  assertFails(site, /og:image "https:\/\/karnaos\.io\/og-image\.png" does not resolve to a file in the build output/)
+  assertFails(site, /og:image "https:\/\/example\.org\/og-image\.png" does not resolve to a file in the build output/)
 
   const html = shellHtml()
-    .replace('<link rel="canonical" href="https://karnaos.io/" />', '<link rel="canonical" href="https://karnaos.io/home/" />')
-    .replace('<meta name="twitter:image" content="https://karnaos.io/og-image.png" />', '<meta name="twitter:image" content="/og-image.png" />')
+    .replace('<link rel="canonical" href="https://example.org/" />', '<link rel="canonical" href="https://example.org/home/" />')
+    .replace('<meta name="twitter:image" content="https://example.org/og-image.png" />', '<meta name="twitter:image" content="/og-image.png" />')
   writeEveryPage(site, html)
-  const result = assertFails(site, /canonical link "https:\/\/karnaos\.io\/home\/" is not the address of a page of this build/)
-  assert.match(result.stderr, /twitter:image "\/og-image\.png" must be a full address beginning with https:\/\/karnaos\.io\//)
+  const result = assertFails(site, /canonical link "https:\/\/example\.org\/home\/" is not the address of a page of this build/)
+  assert.match(result.stderr, /twitter:image "\/og-image\.png" must be a full address beginning with https:\/\/example\.org\//)
 })
 
 test('warns, without failing, when the JavaScript is above its budget', () => {
@@ -366,7 +368,7 @@ test('lists every problem in one run', () => {
   const site = builtProject()
   site.remove('dist/docs/build')
   site.remove('dist/assets/app.css')
-  site.write('dist/CNAME', 'karnaos.io\n')
+  site.write('dist/CNAME', 'example.org\n')
   site.write('dist/assets/chunk.js', 'export const note="FIXME https://cdn.jsdelivr.net/npm/x";')
   const result = assertFails(site, /verify: 6 problems found/)
   for (const heading of ['Pages', 'CNAME', 'Links and assets', 'Forbidden words', 'Third-party hosts']) {

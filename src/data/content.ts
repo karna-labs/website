@@ -1,7 +1,7 @@
 // The words of the home page that are not a status list: positioning, the
 // reasons for the project, its principles and its philosophy.
 
-import { KARNA_CONFIG, LICENSE_CHOSEN, SOURCE_PUBLIC } from './config'
+import { KARNA_CONFIG, LICENSE_CHOSEN, ORGANIZATION_URL, REPOSITORY_URLS, SOURCE_PUBLIC } from './config'
 import type { Status } from './status'
 
 // What the site says about a licence it knows, by the identifier that
@@ -135,12 +135,37 @@ export const RUNNING_TODAY: string[] = [
 export const DESIGN_NOTE =
   'The interface is drawn in the system’s own design language, Udaya: a sky, a sun and a ground. Karna was the son of the Sun.'
 
+// What "Built in public" says while the operating system's source is not
+// public. It names what is public already, from the configuration: the
+// organisation and the repositories that have an address to show.
+function sourceNotYet(): string {
+  if (ORGANIZATION_URL === null) {
+    return 'The source is being prepared for public release. The repositories are not open yet, so no address is shown for them here, and issues and discussions are not yet available.'
+  }
+  const names = KARNA_CONFIG.github.repositories
+  const keys = ['main', 'core', 'apps', 'website'] as const
+  const open = keys.filter((key) => REPOSITORY_URLS[key] !== null)
+  const closed = keys.filter((key) => REPOSITORY_URLS[key] === null)
+  const list = (items: string[]) =>
+    items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1] ?? ''}`
+  const publicPart =
+    open.length === 0
+      ? 'The organisation is public on GitHub.'
+      : `The organisation and the ${list(open.map((key) => names[key]))} ${open.length === 1 ? 'repository are' : 'repositories are'} public on GitHub.`
+  const privatePart =
+    closed.length === 0
+      ? ''
+      : ` The operating system’s source, in ${list(closed.map((key) => names[key]))}, is being prepared for public release; until then ${closed.length === 1 ? 'that repository is' : 'those repositories are'} private, and issues and discussions are not yet available.`
+  return publicPart + privatePart
+}
+
 export const BUILT_IN_PUBLIC = {
   headline: 'Built in public.',
   text: 'KARNA OS is open source. The goal is to build the platform transparently and allow developers around the world to participate.',
-  // Shown while the repositories have no address to show.
-  noAddressYet:
-    'The source is being prepared for public release. The repositories are not open yet, so no address is shown for them here, and issues and discussions are not yet available.',
+  // Shown while the operating system's source is not public.
+  noAddressYet: sourceNotYet(),
+  // Shown beside a repository that exists and is not public yet.
+  privateNote: 'private until the source opens',
 } as const
 
 export interface ContributionArea {
@@ -152,7 +177,7 @@ export interface ContributionArea {
 export const CONTRIBUTION = {
   headline: 'Every layer is open to contribution.',
   text: 'You don’t need to build the entire OS to contribute.',
-  notYet: 'The contribution guide, code of conduct and issue forms are written and will be published with the source.',
+  documents: 'The contribution guide, the code of conduct and the security policy are published in the organisation’s .github repository on GitHub.',
   // Shown after it while no licence is chosen. Once one is, the section says
   // what the licence means for a contribution instead.
   termsUndecided: 'Until a licence is published, the terms under which a contribution would be accepted are not defined.',
@@ -170,7 +195,7 @@ export const CONTRIBUTION = {
     { name: 'Documentation' },
     { name: 'Testing' },
     { name: 'Hardware' },
-    { name: 'Developer tooling', planned: 'an IDE and tools for app developers' },
+    { name: 'Developer tooling', planned: 'the KARNA IDE and the karna command-line tool' },
   ] as ContributionArea[],
   workflow: ['Find an issue', 'Discuss', 'Fork', 'Build', 'Test', 'Pull request', 'Review', 'Merge'],
 } as const
@@ -224,6 +249,9 @@ export const FINAL_CTA = {
 
 export const FOOTER = {
   line: 'KARNA OS is an open-source project built in public.',
+  // "KARNA OS is developed by KARNA Labs.", with the name a link to the organisation on GitHub.
+  developedBy: 'KARNA OS is developed by',
+  developer: 'KARNA Labs',
   privacy: 'This site makes no request to any third party: no analytics, no external fonts, no embeds.',
   copyright: '© 2026 KARNA OS contributors',
 } as const

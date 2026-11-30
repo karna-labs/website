@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { PageButton, SourceButton } from '../components/Buttons'
 import { HeroHorizon, HorizonDivider } from '../components/Horizon'
@@ -80,6 +80,12 @@ export function Hero() {
               Build KARNA OS
               <ArrowRight size={15} aria-hidden="true" />
             </Link>
+            {KARNA_LINKS.repository === null && KARNA_LINKS.organization !== null && (
+              <a href={KARNA_LINKS.organization} rel="noopener noreferrer" className="text-link inline-flex items-center gap-1.5">
+                KARNA Labs on GitHub
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
 

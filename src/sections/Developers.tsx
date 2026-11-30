@@ -3,7 +3,7 @@ import { DocButton } from '../components/Buttons'
 import { Reveal } from '../components/Reveal'
 import { Section } from '../components/Section'
 import { Prompt, Terminal, TerminalFrame } from '../components/Terminal'
-import { KARNA_CONFIG, KARNA_LINKS, SOURCE_PUBLIC } from '../data/config'
+import { KARNA_CONFIG, KARNA_LINKS } from '../data/config'
 import { BOOT_LINES, DEVELOPERS, RUN_COMMAND, TEST_LINES, buildLines } from '../data/developers'
 
 // The run block: the command is typed once when the block scrolls into view,
@@ -72,10 +72,8 @@ export function Developers() {
             />
           </div>
           <p className="mt-5 text-[0.92rem] text-ink-2">{DEVELOPERS.buildNote}</p>
-          {!SOURCE_PUBLIC && (
-            <p className="mt-3 text-[0.86rem] text-ink-3">
-              {KARNA_LINKS.repository === null ? DEVELOPERS.noAddressNote : DEVELOPERS.privateNote}
-            </p>
+          {KARNA_LINKS.repository === null && (
+            <p className="mt-3 text-[0.86rem] text-ink-3">{DEVELOPERS.noAddressNote}</p>
           )}
         </Reveal>
 

@@ -17,6 +17,7 @@ export const FOOTER_NAV: NavItem[] = [
   { label: 'Documentation', to: '/docs/' },
   { label: 'Architecture', to: '/#architecture' },
   { label: 'Roadmap', to: '/#roadmap' },
+  { label: 'What comes next', to: '/#next' },
   { label: 'Contributing', to: '/#contribute' },
   { label: 'Security', to: '/#security' },
   { label: 'Community', to: '/#community' },

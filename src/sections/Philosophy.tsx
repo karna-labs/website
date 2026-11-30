@@ -6,7 +6,7 @@ import { LICENCE, PHILOSOPHY } from '../data/content'
 
 export function Philosophy() {
   return (
-    <Section id="philosophy" number="15" label="Philosophy" title="Why open source.">
+    <Section id="philosophy" number="16" label="Philosophy" title="Why open source.">
       <Reveal>
         <ol className="cell-grid rounded-[0.65rem] border border-line sm:grid-cols-2 lg:grid-cols-5">
           {PHILOSOPHY.map((item, index) => (
@@ -26,7 +26,7 @@ export function Philosophy() {
 
 export function Licence() {
   return (
-    <Section id="licence" number="16" label="Licence" title={LICENCE.headline}>
+    <Section id="licence" number="17" label="Licence" title={LICENCE.headline}>
       <Reveal className="grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <p className="text-[1.15rem] leading-snug">{LICENSE_CHOSEN ? LICENCE.chosen : LICENCE.undecided}</p>

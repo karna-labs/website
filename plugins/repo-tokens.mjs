@@ -9,11 +9,13 @@
 //   {{repo:apps}}      the apps repository
 //   {{repo:website}}   the website repository
 //
-// When the organisation is configured, each token becomes the repository's
-// address, as in "https://github.com/<organization>/karna".
+// A token whose repository has an address to show (a public repository of a
+// configured organisation) becomes that address, as in
+// "https://github.com/<organization>/website".
 //
-// While it is not, no address can be written, so whatever contains a token
-// is replaced by one plain sentence (ADDRESS_PENDING):
+// A token whose repository has none, because it is private or because no
+// organisation is configured, cannot be written truthfully, so whatever
+// contains it is replaced by one plain sentence (ADDRESS_PENDING):
 //   - a fenced code block that contains a token is replaced as a whole;
 //   - in running text, each sentence that contains a token is replaced.
 // Two replacements in a row are shown once.
@@ -24,7 +26,7 @@
 // full stop, a question mark or an exclamation mark that is followed by
 // white space.
 
-/** @typedef {{ main: string, core: string, apps: string, website: string }} RepositoryAddresses */
+/** @typedef {{ main: string | null, core: string | null, apps: string | null, website: string | null }} ShownRepositoryAddresses */
 
 /** The sentence shown in place of anything that needs an address that does not exist yet. */
 export const ADDRESS_PENDING = "The repository's address will be published here when the source is opened."
@@ -92,14 +94,25 @@ function withoutAddressSentences(paragraph) {
  * Replaces the repository tokens of a Markdown page, as the comment at the
  * top of this file describes.
  * @param {string} markdown
- * @param {RepositoryAddresses | null} addresses The address of each repository, or null while there is none.
+ * @param {ShownRepositoryAddresses | null} addresses The address of each
+ *   repository, null for one that has none to show, or null in place of all
+ *   of them while no repository has one.
  * @returns {string}
  */
 export function substituteRepositoryTokens(markdown, addresses) {
   if (!hasToken(markdown)) return markdown
   checkTokens(markdown)
-  if (addresses !== null) return markdown.replace(TOKEN, (_whole, key) => addresses[key])
+  // The tokens that have an address become it; the others are left for the
+  // replacement below.
+  const withAddresses =
+    addresses === null ? markdown : markdown.replace(TOKEN, (whole, key) => addresses[key] ?? whole)
+  if (!hasToken(withAddresses)) return withAddresses
+  return withoutPendingTokens(withAddresses)
+}
 
+// Replaces whatever holds a token that is left, as the comment at the top of
+// this file describes.
+function withoutPendingTokens(markdown) {
   const lines = markdown.split('\n')
   const result = []
   // True while the last thing written, blank lines aside, ends with the

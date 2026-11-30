@@ -1,18 +1,19 @@
 {
   "name": "KARNA OS",
   "fullName": "Knowledgeable AI for Responsive Needs & Assistance",
-  "website": "https://karnaos.io",
-  "customDomain": "karnaos.io",
+  "website": "https://karna-labs.github.io/website",
+  "customDomain": null,
   "customDomainActive": false,
   "github": {
     "organization": "karna-labs",
     "repositories": { "main": "karna", "core": "core", "apps": "apps", "website": "website" },
+    "publicRepositories": ["website"],
     "sourcePublic": false
   },
   "documents": {
-    "contributing": null,
-    "codeOfConduct": null,
-    "securityPolicy": null,
+    "contributing": "https://github.com/karna-labs/.github/blob/main/CONTRIBUTING.md",
+    "codeOfConduct": "https://github.com/karna-labs/.github/blob/main/CODE_OF_CONDUCT.md",
+    "securityPolicy": "https://github.com/karna-labs/.github/blob/main/SECURITY.md",
     "goodFirstIssues": null,
     "discussions": null
   },

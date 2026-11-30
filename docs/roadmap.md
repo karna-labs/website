@@ -4,7 +4,7 @@ This page lists the project's eight phases, item by item, each with its status a
 
 Read each row as a statement about today: **Implemented** means it runs in the emulator (QEMU), **In development** means work has started, **Planned** means it is intended and not built, and **Research** means an idea only. Dates are not promised for any item.
 
-Nothing has yet run on a phone. Phases 1 to 4 are largely implemented in the emulator, phase 5 is partly implemented, and phases 6 and 7 are planned.
+Nothing has yet run on a phone. Phases 1 to 3 are largely implemented in the emulator, phase 4 has its foundations implemented and its tools for app developers planned, phase 5 is partly implemented, and phases 6 and 7 are planned.
 
 ## Phase 0: Foundation
 
@@ -14,7 +14,7 @@ Nothing has yet run on a phone. Phases 1 to 4 are largely implemented in the emu
 | Architecture | **Implemented** | The layers described in [architecture.md](architecture.md) are built and run together. |
 | Development environment | **Implemented** | The image builds in a container on an Apple Silicon Mac or directly on a Linux host, and runs in QEMU. |
 | Documentation | **Implemented** | The core repository documents the bus, apps, packages, confinement, the assistant and the design language. |
-| Governance | **In development** | The contribution guide, the code of conduct, the security policy and a short governance document are written and will be published with the source. The list of maintainers and the address for private reports are not decided. |
+| Governance | **In development** | The contribution guide, the code of conduct and the security policy are published in the organisation's `.github` repository on GitHub. A short governance document is written and will be published with the source. The list of maintainers and the address for private reports are not decided. |
 | Licensing | **Implemented** | The project is licensed under the Apache License 2.0. A `LICENSE` file with its text and a `NOTICE` file are at the root of each of the four repositories. |
 
 ## Phase 1: Boot
@@ -65,13 +65,18 @@ Nothing has yet run on a phone. Phases 1 to 4 are largely implemented in the emu
 | Item | Status | Where it stands |
 |---|---|---|
 | SDK | **Implemented** | `karna_sdk`, a Dart client for the bus, and `karna_ui`, the shared UI package. |
-| CLI | **Planned** | There is no separate command-line tool for app developers. Build scripts and the on-device tools `karna-pkg` and `karna-busctl` exist. |
+| The `karna` command-line tool | **Planned** | One command for what are separate scripts today, in a repository of its own, `tools`, which does not exist yet. Build scripts and the `karna-pkg` and `karna-busctl` tools exist. |
+| KARNA IDE | **Planned** | An environment for building KARNA apps, in a repository of its own, `ide`, which does not exist yet. Its form is not decided. |
 | Application APIs | **Implemented** | The methods of the system services, reached through the bus. The protocol is at version 0 and will change. |
 | Application packaging | **Implemented** | Packages are signed with a publisher key and verified on the device. |
 | Developer documentation | **Implemented** | The core repository explains how to write, translate, test, build and install an app. |
-| An IDE and tools for app developers | **Planned** | Two more repositories, `ide` and `tools`, are intended for them. Neither exists yet. |
+| SDK reference | **Planned** | API documentation for `karna_sdk` and `karna_ui`, generated from the source and published on this website. |
+| Sample apps and templates | **Planned** | Small, complete apps that show one thing each: the bus, permissions, the file picker, translations. |
+| Developer images | **Planned** | Ready-built emulator images, so that KARNA OS runs without the first build of one to two hours. |
 | Testing framework | **Implemented** | `make test` runs every test that needs no device; `make boot-test` checks a booted image. |
-| Continuous integration | **Planned** | Tests are run by hand. |
+| Continuous integration | **Planned** | The website repository already builds, checks and tests itself on every push. The other repositories are tested by hand. |
+
+[ecosystem.md](ecosystem.md) describes the tools for app developers in full: the command-line tool, the IDE, and the stages they come in.
 
 ## Phase 5: AI OS
 
@@ -132,5 +137,7 @@ The current target is the Developer Edition: a complete system in the emulator t
 - a system-call filter that lists what is allowed, and limits on an app's memory, processor time and disk space;
 - a network status service, a browser and a music app;
 - continuous integration and pinned, reproducible builds.
+
+The tools for app developers that follow it, the `karna` command-line tool and KARNA IDE among them, are set out in [ecosystem.md](ecosystem.md).
 
 After the Developer Edition comes a phone: choosing one with good mainline Linux support and bringing up its display, touch, Wi-Fi, sound, battery and modem. Then calling and messaging, a camera, graphics on the GPU, a security audit, review of every language by native speakers, and certification.

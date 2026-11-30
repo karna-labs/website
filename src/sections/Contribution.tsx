@@ -13,7 +13,7 @@ const TERMS: string | null = LICENSE_CHOSEN ? LICENCE.contributions : CONTRIBUTI
 
 export function Contribution() {
   return (
-    <Section id="contribute" number="12" label="Contribute" title={CONTRIBUTION.headline} lead={CONTRIBUTION.text}>
+    <Section id="contribute" number="13" label="Contribute" title={CONTRIBUTION.headline} lead={CONTRIBUTION.text}>
       <div className="grid gap-12 lg:grid-cols-12">
         <Reveal className="lg:col-span-5">
           <h3 className="label">Areas</h3>
@@ -33,7 +33,7 @@ export function Contribution() {
               </li>
             ))}
           </ul>
-          <p className="mt-7 max-w-[52ch] text-[0.9rem] text-ink-2">{CONTRIBUTION.notYet}</p>
+          <p className="mt-7 max-w-[52ch] text-[0.9rem] text-ink-2">{CONTRIBUTION.documents}</p>
           {TERMS !== null && <p className="mt-3 max-w-[52ch] text-[0.9rem] text-ink-2">{TERMS}</p>}
         </Reveal>
 

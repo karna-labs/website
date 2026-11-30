@@ -11,7 +11,7 @@ export const HOME_META = {
 export const DOCS_META = {
   title: 'Documentation — KARNA OS',
   description:
-    'The KARNA OS documentation: getting started, building the image, running it in QEMU, the architecture, security, the assistant, contributing and the roadmap.',
+    'The KARNA OS documentation: getting started, building the image, running it in QEMU, the architecture, security, the assistant, contributing, the roadmap and the developer ecosystem.',
 } as const
 
 export const NOT_FOUND_META = {

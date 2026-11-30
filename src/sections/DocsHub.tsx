@@ -8,7 +8,7 @@ export function DocsHub() {
   return (
     <Section
       id="documentation"
-      number="10"
+      number="11"
       label="Documentation"
       title="Read how it works before you build it."
       lead="Five groups of topics. A topic is a link when its page is written, and carries a Planned chip when it is not."

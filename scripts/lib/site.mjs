@@ -65,12 +65,12 @@ export function loadConfig(root) {
   }
 
   const wrong = []
-  if (!isWebAddress(config.website)) wrong.push('"website" must be an address such as "https://karnaos.io"')
+  if (!isWebAddress(config.website)) wrong.push('"website" must be an address such as "https://example.org"')
   if (typeof config.customDomainActive !== 'boolean') wrong.push('"customDomainActive" must be true or false')
   const domainNeeded = config.customDomainActive === true
   const domainGiven = config.customDomain !== undefined && config.customDomain !== null
   if ((domainNeeded || domainGiven) && !(typeof config.customDomain === 'string' && HOST_NAME.test(config.customDomain))) {
-    wrong.push('"customDomain" must be a domain name such as "karnaos.io", with no scheme and no path')
+    wrong.push('"customDomain" must be a domain name such as "example.org", with no scheme and no path')
   }
   wrong.push(...githubProblems(config.github))
   if (wrong.length > 0) {
@@ -112,7 +112,7 @@ export function resolveSiteUrl(env, config) {
   try {
     url = new URL(raw)
   } catch {
-    throw new SiteError(`SITE_URL is "${raw}", which is not an address such as "https://karnaos.io".`)
+    throw new SiteError(`SITE_URL is "${raw}", which is not an address such as "https://example.org".`)
   }
   if (!/^https?:$/.test(url.protocol) || url.search !== '' || url.hash !== '' || url.username !== '') {
     throw new SiteError(`SITE_URL is "${raw}"; it must be an http or https address with no query and no fragment.`)

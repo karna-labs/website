@@ -19,7 +19,7 @@ export interface RoadmapPhase {
 }
 
 export const ROADMAP_INTRO =
-  'Read each row as a statement about today. Dates are not promised for any item. Phases 1 to 4 are largely implemented in the emulator, phase 5 is partly implemented, and phases 6 and 7 are planned.'
+  'Read each row as a statement about today. Dates are not promised for any item. Phases 1 to 3 are largely implemented in the emulator, phase 4 has its foundations implemented and its tools for app developers planned, phase 5 is partly implemented, and phases 6 and 7 are planned.'
 
 export const ROADMAP: RoadmapPhase[] = [
   {
@@ -32,7 +32,7 @@ export const ROADMAP: RoadmapPhase[] = [
       { name: 'Architecture', status: 'implemented', note: 'The layers described in the architecture documentation are built and run together.' },
       { name: 'Development environment', status: 'implemented', note: 'The image builds in a container on an Apple Silicon Mac or directly on a Linux host, and runs in QEMU.' },
       { name: 'Documentation', status: 'implemented', note: 'The core repository documents the bus, apps, packages, confinement, the assistant and the design language.' },
-      { name: 'Governance', status: 'in-development', note: 'The contribution guide, the code of conduct, the security policy and a short governance document are written and will be published with the source. The list of maintainers and the address for private reports are not decided.' },
+      { name: 'Governance', status: 'in-development', note: 'The contribution guide, the code of conduct and the security policy are published in the organisation’s .github repository on GitHub. A short governance document is written and will be published with the source. The list of maintainers and the address for private reports are not decided.' },
       { name: 'Licensing', status: 'implemented', note: 'The project is licensed under the Apache License 2.0. A LICENSE file with its text and a NOTICE file are at the root of each of the four repositories.' },
     ],
   },
@@ -95,13 +95,16 @@ export const ROADMAP: RoadmapPhase[] = [
     summary: 'What an app developer builds with.',
     items: [
       { name: 'SDK', status: 'implemented', note: 'karna_sdk, a Dart client for the bus, and karna_ui, the shared UI package.' },
-      { name: 'CLI', status: 'planned', note: 'There is no separate command-line tool for app developers. Build scripts and the on-device tools karna-pkg and karna-busctl exist.' },
+      { name: 'The karna command-line tool', status: 'planned', note: 'One command for what are separate scripts today, in a repository of its own, tools, which does not exist yet. Build scripts and the karna-pkg and karna-busctl tools exist.' },
+      { name: 'KARNA IDE', status: 'planned', note: 'An environment for building KARNA apps, in a repository of its own, ide, which does not exist yet. Its form is not decided.' },
       { name: 'Application APIs', status: 'implemented', note: 'The methods of the system services, reached through the bus. The protocol is at version 0 and will change.' },
       { name: 'Application packaging', status: 'implemented', note: 'Packages are signed with a publisher key and verified on the device.' },
       { name: 'Developer documentation', status: 'implemented', note: 'The core repository explains how to write, translate, test, build and install an app.' },
-      { name: 'An IDE and tools for app developers', status: 'planned', note: 'Two more repositories, ide and tools, are intended for them. Neither exists yet.' },
+      { name: 'SDK reference', status: 'planned', note: 'API documentation for karna_sdk and karna_ui, generated from the source and published on this website.' },
+      { name: 'Sample apps and templates', status: 'planned', note: 'Small, complete apps that show one thing each: the bus, permissions, the file picker, translations.' },
+      { name: 'Developer images', status: 'planned', note: 'Ready-built emulator images, so that KARNA OS runs without the first build of one to two hours.' },
       { name: 'Testing framework', status: 'implemented', note: 'make test runs every test that needs no device; make boot-test checks a booted image.' },
-      { name: 'Continuous integration', status: 'planned', note: 'Tests are run by hand.' },
+      { name: 'Continuous integration', status: 'planned', note: 'The website repository already builds, checks and tests itself on every push. The other repositories are tested by hand.' },
     ],
   },
   {

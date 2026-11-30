@@ -15,8 +15,9 @@ const siteConfig = JSON.parse(readFileSync(new URL('./site.config.json', import.
 }
 
 // The addresses on GitHub that the pages may show, formed here so that the
-// application carries them as plain values. Until the source is public both
-// are null, and nothing in the built site names GitHub.
+// application carries them as plain values: the organisation's, and each
+// public repository's. A private repository has none, and while no
+// organisation is configured nothing in the built site names GitHub.
 const githubAddresses = shownAddresses(siteConfig.github)
 
 // The path the site is served under: "/" for a domain of its own, or

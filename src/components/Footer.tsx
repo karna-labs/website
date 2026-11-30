@@ -16,19 +16,30 @@ export function Footer() {
           </div>
           <p className="mt-4 max-w-[38ch] text-ink-2">{KARNA_CONFIG.fullName}</p>
           <p className="mt-6 max-w-[46ch] text-[0.86rem] text-ink-2">{FOOTER.line}</p>
+          <p className="mt-2 max-w-[46ch] text-[0.86rem] text-ink-2">
+            {FOOTER.developedBy}{' '}
+            {KARNA_LINKS.organization === null ? (
+              FOOTER.developer
+            ) : (
+              <a href={KARNA_LINKS.organization} rel="noopener noreferrer" className="text-link">
+                {FOOTER.developer}
+              </a>
+            )}
+            .
+          </p>
           <p className="mt-2 max-w-[46ch] text-[0.86rem] text-ink-3">{FOOTER.privacy}</p>
         </div>
 
         <nav aria-label="Footer" className="md:col-span-6">
           <ul className="grid grid-cols-2 gap-x-8 gap-y-3 text-[0.92rem] sm:grid-cols-3">
             <li>
-              {KARNA_LINKS.repository === null ? (
+              {KARNA_LINKS.organization === null ? (
                 <span className="inline-flex flex-wrap items-baseline gap-x-2 text-ink-2">
                   GitHub{' '}
                   <span className="soon-note">opening soon</span>
                 </span>
               ) : (
-                <a href={KARNA_LINKS.repository} rel="noopener noreferrer" className="text-link inline-flex items-center gap-1">
+                <a href={KARNA_LINKS.organization} rel="noopener noreferrer" className="text-link inline-flex items-center gap-1">
                   GitHub
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </a>

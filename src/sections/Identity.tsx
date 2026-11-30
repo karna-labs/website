@@ -5,7 +5,7 @@ import { IDENTITY } from '../data/content'
 
 export function Identity() {
   return (
-    <Section id="india" number="14" label="Identity" title={IDENTITY.headline} lead={IDENTITY.text}>
+    <Section id="india" number="15" label="Identity" title={IDENTITY.headline} lead={IDENTITY.text}>
       <div className="grid gap-12 lg:grid-cols-12">
         <Reveal className="lg:col-span-4">
           <p className="text-[1.5rem] font-medium leading-tight tracking-[-0.02em] text-sun">{IDENTITY.line}</p>

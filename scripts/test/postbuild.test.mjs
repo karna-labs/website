@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, test } from 'node:test'
-import { GITHUB_WITH_ORGANIZATION, PROJECT_PAGE, makeProject } from './helpers.mjs'
+import { ACTIVE_DOMAIN, GITHUB_WITH_ORGANIZATION, PROJECT_PAGE, makeProject } from './helpers.mjs'
 
 const projects = []
 function project(options) {
@@ -45,10 +45,10 @@ test('works the routes out from the docs folder and skips files that are not pag
   assert.ok(!existsSync(join(site.dist, 'docs', 'notes')))
   assert.match(result.stdout, /note: docs\/README\.md gets no page/)
   assert.deepEqual(sitemapAddresses(site), [
-    'https://karnaos.io/',
-    'https://karnaos.io/docs/',
-    'https://karnaos.io/docs/ai/',
-    'https://karnaos.io/docs/run-qemu/',
+    'https://example.org/',
+    'https://example.org/docs/',
+    'https://example.org/docs/ai/',
+    'https://example.org/docs/run-qemu/',
   ])
 })
 
@@ -58,7 +58,7 @@ test('still writes the documentation index when there is no docs folder', () => 
   const result = site.postbuild()
   assert.equal(result.status, 0, result.output)
   assert.ok(existsSync(join(site.dist, 'docs', 'index.html')))
-  assert.deepEqual(sitemapAddresses(site), ['https://karnaos.io/', 'https://karnaos.io/docs/'])
+  assert.deepEqual(sitemapAddresses(site), ['https://example.org/', 'https://example.org/docs/'])
 })
 
 test('leaves a page that is already there alone', () => {
@@ -81,10 +81,10 @@ test('writes the sitemap for a site at the root of its domain', () => {
   const xml = site.read('dist/sitemap.xml')
   assert.match(xml, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/)
   assert.deepEqual(sitemapAddresses(site), [
-    'https://karnaos.io/',
-    'https://karnaos.io/docs/',
-    'https://karnaos.io/docs/build/',
-    'https://karnaos.io/docs/getting-started/',
+    'https://example.org/',
+    'https://example.org/docs/',
+    'https://example.org/docs/build/',
+    'https://example.org/docs/getting-started/',
   ])
 })
 
@@ -103,16 +103,16 @@ test('writes the sitemap for a project page under a base path', () => {
 })
 
 test('uses the configured website when SITE_URL is not set, and accepts a trailing slash', () => {
-  const site = project({ config: { website: 'https://karnaos.io/' } })
+  const site = project({ config: { website: 'https://example.org/' } })
   assert.equal(site.postbuild({ env: { SITE_URL: '' } }).status, 0)
-  assert.equal(sitemapAddresses(site)[1], 'https://karnaos.io/docs/')
+  assert.equal(sitemapAddresses(site)[1], 'https://example.org/docs/')
 })
 
 test('says so when the address and the base path do not agree', () => {
-  const site = project({ base: '/website/', siteUrl: 'https://karnaos.io' })
+  const site = project({ base: '/website/', siteUrl: 'https://example.org' })
   const result = site.postbuild()
   assert.equal(result.status, 0, result.output)
-  assert.match(result.stdout, /note: SITE_URL \(https:\/\/karnaos\.io\) has the path "\/" but BASE_PATH is "\/website\/"/)
+  assert.match(result.stdout, /note: SITE_URL \(https:\/\/example\.org\) has the path "\/" but BASE_PATH is "\/website\/"/)
 })
 
 test('writes no CNAME while the custom domain is not active', () => {
@@ -125,7 +125,7 @@ test('writes no CNAME while the custom domain is not active', () => {
 
 test('removes a CNAME left in the build output while the custom domain is not active', () => {
   const site = project()
-  site.write('dist/CNAME', 'karnaos.io\n')
+  site.write('dist/CNAME', 'example.org\n')
   const result = site.postbuild()
   assert.equal(result.status, 0, result.output)
   assert.ok(!existsSync(join(site.dist, 'CNAME')))
@@ -133,11 +133,11 @@ test('removes a CNAME left in the build output while the custom domain is not ac
 })
 
 test('writes the CNAME when the custom domain is active', () => {
-  const site = project({ config: { customDomainActive: true } })
+  const site = project({ config: ACTIVE_DOMAIN })
   site.write('dist/CNAME', 'an-older-domain.org\n')
   const result = site.postbuild()
   assert.equal(result.status, 0, result.output)
-  assert.equal(site.read('dist/CNAME'), 'karnaos.io\n')
+  assert.equal(site.read('dist/CNAME'), 'example.org\n')
 })
 
 test('writes .nojekyll', () => {
@@ -154,7 +154,7 @@ test('puts the sitemap address on the marked line of robots.txt', () => {
   const robots = site.read('dist/robots.txt')
   assert.match(robots, /^User-agent: \*$/m)
   assert.match(robots, /^Allow: \/$/m)
-  assert.match(robots, /^Sitemap: https:\/\/karnaos\.io\/sitemap\.xml$/m)
+  assert.match(robots, /^Sitemap: https:\/\/example\.org\/sitemap\.xml$/m)
   assert.doesNotMatch(robots, /__SITEMAP_URL__/)
   assert.equal(robots.match(/^Sitemap:/gm).length, 1)
 })
@@ -163,15 +163,15 @@ test('gives robots.txt a sitemap line when it has none, and writes the file when
   const site = project()
   site.write('dist/robots.txt', 'User-agent: *\nAllow: /\n')
   assert.equal(site.postbuild().status, 0)
-  assert.equal(site.read('dist/robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: https://karnaos.io/sitemap.xml\n')
+  assert.equal(site.read('dist/robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: https://example.org/sitemap.xml\n')
 
   site.remove('dist/robots.txt')
   assert.equal(site.postbuild().status, 0)
-  assert.equal(site.read('dist/robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: https://karnaos.io/sitemap.xml\n')
+  assert.equal(site.read('dist/robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: https://example.org/sitemap.xml\n')
 })
 
 test('gives the same result when it is run twice', () => {
-  const site = project({ config: { customDomainActive: true } })
+  const site = project({ config: ACTIVE_DOMAIN })
   assert.equal(site.postbuild().status, 0)
   const first = ['sitemap.xml', 'robots.txt', 'CNAME', '404.html'].map((file) => site.read(`dist/${file}`))
   assert.equal(site.postbuild().status, 0)
@@ -214,11 +214,24 @@ test('fails when the configuration is missing or cannot be read', () => {
 })
 
 test('fails when the configuration has values the build cannot use', () => {
-  const site = project({ config: { customDomainActive: true, customDomain: 'https://karnaos.io/' } })
+  const site = project({ config: { customDomainActive: true, customDomain: 'https://example.org/' } })
   const result = site.postbuild()
   assert.equal(result.status, 1)
   assert.match(result.stderr, /"customDomain" must be a domain name/)
   assert.ok(!existsSync(join(site.dist, 'CNAME')))
+})
+
+test('accepts no custom domain, and refuses an active one that names no domain', () => {
+  const none = project({ config: { customDomain: null, customDomainActive: false } })
+  const accepted = none.postbuild()
+  assert.equal(accepted.status, 0, accepted.output)
+  assert.ok(!existsSync(join(none.dist, 'CNAME')))
+
+  const activeWithout = project({ config: { customDomain: null, customDomainActive: true } })
+  const refused = activeWithout.postbuild()
+  assert.equal(refused.status, 1)
+  assert.match(refused.stderr, /"customDomain" must be a domain name/)
+  assert.ok(!existsSync(join(activeWithout.dist, 'CNAME')))
 })
 
 test('accepts a configuration with no organisation and one that names it', () => {
@@ -255,9 +268,9 @@ test('fails on a base path or an address that is not usable', () => {
   assert.equal(badBase.status, 1)
   assert.match(badBase.stderr, /^postbuild: BASE_PATH is "\/a b\/"/)
 
-  const badUrl = site.postbuild({ env: { SITE_URL: 'karnaos.io' } })
+  const badUrl = site.postbuild({ env: { SITE_URL: 'example.org' } })
   assert.equal(badUrl.status, 1)
-  assert.match(badUrl.stderr, /^postbuild: SITE_URL is "karnaos\.io"/)
+  assert.match(badUrl.stderr, /^postbuild: SITE_URL is "example\.org"/)
 })
 
 test('fails on an option it does not know', () => {

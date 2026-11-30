@@ -12,6 +12,7 @@ import { Early } from '../sections/Early'
 import { FinalCta } from '../sections/FinalCta'
 import { Hero } from '../sections/Hero'
 import { Identity } from '../sections/Identity'
+import { Next } from '../sections/Next'
 import { Licence, Philosophy } from '../sections/Philosophy'
 import { Principles } from '../sections/Principles'
 import { Roadmap } from '../sections/Roadmap'
@@ -35,6 +36,7 @@ export function Home() {
       <Security />
       <Developers />
       <Roadmap />
+      <Next />
       <DocsHub />
       <BuiltInPublic />
       <Contribution />

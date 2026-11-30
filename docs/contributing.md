@@ -6,14 +6,14 @@ KARNA OS is an early project. What exists runs in the emulator (QEMU); nothing h
 
 ## What is in place and what is not
 
-The project's documents are written and are in the repositories. They become readable by everyone when the source is opened.
+The policies shared by every repository are published in the organisation's public `.github` repository on GitHub: the contribution guide, the code of conduct and the security policy. The other documents are in the repositories, and become readable by everyone when the source is opened.
 
 | Document | Status |
 |---|---|
-| Contribution guide | **Implemented**. In the main `karna` repository. |
-| Code of conduct | **Implemented**. The Contributor Covenant, in the main `karna` repository. |
-| Security policy | **In development**. The policy is written; the private address for reports is not set yet. |
-| Issue and pull-request forms | **Implemented**. In the `core` repository. |
+| Contribution guide | **Implemented**. Published in the organisation's `.github` repository. |
+| Code of conduct | **Implemented**. The Contributor Covenant, published in the organisation's `.github` repository. |
+| Security policy | **Implemented**. Published in the organisation's `.github` repository. Reports are made privately through "Report a vulnerability" on the `website` repository's Security tab. |
+| Issue and pull-request forms | **Implemented**. The system's own forms are in the `core` repository; the organisation's `.github` repository holds the forms of every repository that has none of its own. |
 | Governance | **In development**. A short document says how the project is run today; the list of maintainers and how one joins it are not decided. |
 | Licence | **Implemented**. The Apache License 2.0 (`Apache-2.0`). A `LICENSE` file with its text and a `NOTICE` file are at the root of each of the four repositories. |
 
@@ -23,7 +23,7 @@ Continuous integration on the repositories is also **Planned**. Today the tests 
 
 ## Which repository a change belongs in
 
-KARNA OS is kept in four repositories: `karna`, the main one, which holds `core`, `apps` and `website` as submodules in folders of those names. Paths on this page are given from the top folder of a clone of `karna` made with its submodules.
+KARNA OS is kept in four repositories: `karna`, the main one, which holds `core`, `apps` and `website` as submodules in folders of those names. The organisation's `.github` repository holds the policies they share. Paths on this page are given from the top folder of a clone of `karna` made with its submodules.
 
 | A change to | Belongs in |
 |---|---|
@@ -33,7 +33,8 @@ KARNA OS is kept in four repositories: `karna`, the main one, which holds `core`
 | The build, run and test scripts, and the technical documents in `core/docs/` | `core` |
 | An app, its translations, or its names in its manifest | `apps` |
 | The site and its documentation pages | `website` |
-| A document of the project as a whole (the contribution guide, the Code of Conduct, the security policy, how the project is run), the roadmap, the Makefile and scripts at the top, or the versions that work together | `karna` |
+| A policy shared by every repository: the contribution guide, the Code of Conduct, the security policy, support, the issue forms | `.github` |
+| A document of the project as a whole (how the project is run), the roadmap, the Makefile and scripts at the top, or the versions that work together | `karna` |
 
 A pull request goes to the repository that holds the files it changes. A change that needs files in more than one of them is made as [A change that spans repositories](#a-change-that-spans-repositories) describes.
 
@@ -87,7 +88,7 @@ You do not need to build the whole system to contribute. A translation review ne
 | Documentation | The README of each repository, the technical documents in `core/docs/`, the documents of the project as a whole in `karna`, and these pages. |
 | Testing | `make test` and `make boot-test`. Continuous integration is **Planned**. |
 | Hardware | Nothing. Bringing the system up on a phone is **Planned**. |
-| Developer tooling | Scripts to build, run, install apps and drive the device, in `core/scripts/`. A command-line tool for app developers is **Planned**. So are an IDE for building apps and other tools for app developers, in two repositories of their own, `ide` and `tools`: neither exists yet. |
+| Developer tooling | Scripts to build, run, install apps and drive the device, in `core/scripts/`. The `karna` command-line tool and KARNA IDE are **Planned**, in two repositories of their own, `tools` and `ide`: neither exists yet. [ecosystem.md](ecosystem.md) describes them. |
 
 ## Before you propose a change
 

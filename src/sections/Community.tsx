@@ -21,7 +21,7 @@ export function Community() {
   return (
     <Section
       id="community"
-      number="13"
+      number="14"
       label="Community"
       title={COMMUNITY.headline}
       lead={anyOpen ? 'The channels that are open are links. The others are planned.' : COMMUNITY.text}

@@ -23,7 +23,7 @@ import { basename, join, resolve } from 'node:path'
 import hljs from 'highlight.js'
 import MarkdownIt from 'markdown-it'
 import type { Plugin, ResolvedConfig } from 'vite'
-import { shownAddresses, type GithubNames, type RepositoryAddresses } from '../scripts/lib/github.mjs'
+import { shownAddresses, type GithubNames, type ShownRepositoryAddresses } from '../scripts/lib/github.mjs'
 import { substituteRepositoryTokens } from './repo-tokens.mjs'
 
 export interface DocHeading {
@@ -274,9 +274,9 @@ function brokenAnchors(docs: Map<string, RenderedDoc>, base: string): string[] {
   return broken
 }
 
-// The address of each of the project's repositories, from the configuration
-// in the project folder, or null until the source is public.
-function readRepositoryAddresses(root: string): RepositoryAddresses | null {
+// The address of each of the project's repositories that the pages may show,
+// from the configuration in the project folder: null for a private one.
+function readRepositoryAddresses(root: string): ShownRepositoryAddresses {
   const config = JSON.parse(readFileSync(resolve(root, CONFIG_FILE), 'utf8')) as { github: GithubNames }
   return shownAddresses(config.github).repositories
 }

@@ -101,14 +101,14 @@ export function Header() {
         </nav>
 
         <div className="hidden shrink-0 items-center gap-2 whitespace-nowrap lg:flex xl:gap-3">
-          {KARNA_LINKS.repository === null ? (
+          {KARNA_LINKS.organization === null ? (
             <span className="hidden items-center gap-2 px-3 py-2 text-[0.86rem] text-ink-2 xl:inline-flex">
               GitHub{' '}
               <span className="soon-note">opening soon</span>
             </span>
           ) : (
             <a
-              href={KARNA_LINKS.repository}
+              href={KARNA_LINKS.organization}
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 rounded-md px-3 py-2 text-[0.86rem] text-ink-2 transition-colors hover:text-ink"
             >
@@ -158,14 +158,14 @@ export function Header() {
                 {item.label}
               </Link>
             ))}
-            {KARNA_LINKS.repository === null ? (
+            {KARNA_LINKS.organization === null ? (
               <span className="flex items-center justify-between gap-3 border-b border-line py-4 text-[1.15rem] text-ink-2">
                 GitHub{' '}
                 <span className="soon-note">opening soon</span>
               </span>
             ) : (
               <a
-                href={KARNA_LINKS.repository}
+                href={KARNA_LINKS.organization}
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 border-b border-line py-4 text-[1.15rem] text-ink"
               >
