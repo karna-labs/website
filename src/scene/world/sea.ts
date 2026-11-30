@@ -11,20 +11,28 @@ uniform float uTime;
 uniform float uAmp;
 varying vec3 vWorld;
 varying float vHeight;
+varying vec3 vSmoothNormal;
 
-float wave(vec2 p, vec2 dir, float freq, float amp, float speed) {
-  return amp * sin(dot(p, normalize(dir)) * freq + uTime * speed);
+// One wave: its height at p, and in .yz how fast that height changes along x
+// and z, so the water's smooth normal can be worked out exactly.
+vec3 wave(vec2 p, vec2 dir, float freq, float amp, float speed) {
+  vec2 d = normalize(dir);
+  float phase = dot(p, d) * freq + uTime * speed;
+  float slope = amp * freq * cos(phase);
+  return vec3(amp * sin(phase), slope * d.x, slope * d.y);
 }
 
 void main() {
   vec4 world = modelMatrix * vec4(position, 1.0);
   vec2 p = world.xz;
-  float h = wave(p, vec2(0.3, 1.0), 0.16, 0.42, 0.9)
-          + wave(p, vec2(-0.75, 0.6), 0.27, 0.24, 1.25)
-          + wave(p, vec2(0.9, 0.25), 0.43, 0.13, 1.7)
-          + wave(p, vec2(-0.2, -1.0), 0.71, 0.06, 2.2);
-  h *= uAmp;
+  vec3 w = wave(p, vec2(0.3, 1.0), 0.16, 0.42, 0.9)
+         + wave(p, vec2(-0.75, 0.6), 0.27, 0.24, 1.25)
+         + wave(p, vec2(0.9, 0.25), 0.43, 0.13, 1.7)
+         + wave(p, vec2(-0.2, -1.0), 0.71, 0.06, 2.2);
+  w *= uAmp;
+  float h = w.x;
   world.y += h;
+  vSmoothNormal = normalize(vec3(-w.y, 1.0, -w.z));
   vHeight = h / max(uAmp, 0.001);
   vWorld = world.xyz;
   gl_Position = projectionMatrix * viewMatrix * world;
@@ -41,16 +49,24 @@ uniform vec3 uSunColor;
 uniform float uSunVisible;
 uniform float uHazeNear;
 uniform float uHazeFar;
+uniform float uSmoothNear;
+uniform float uSmoothFar;
 varying vec3 vWorld;
 varying float vHeight;
+varying vec3 vSmoothNormal;
 
 void main() {
-  // One normal per facet, from how the position changes across the triangle.
-  vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
-  if (n.y < 0.0) n = -n;
   vec3 toEye = cameraPosition - vWorld;
   float dist = length(toEye);
   vec3 v = toEye / dist;
+  // Far away, one normal per facet, from how the position changes across
+  // the triangle: the facets catch the sun one by one. Near the viewer,
+  // where a facet would be large on the screen and show as a band, the
+  // water's smooth normal instead.
+  vec3 facet = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
+  if (facet.y < 0.0) facet = -facet;
+  float near = 1.0 - smoothstep(uSmoothNear, uSmoothFar, dist);
+  vec3 n = normalize(mix(facet, normalize(vSmoothNormal), near));
   vec3 r = reflect(-v, n);
 
   vec3 lightDir = normalize(vec3(uSunDir.x, 0.55, uSunDir.z));
@@ -59,19 +75,27 @@ void main() {
   col = mix(col, uLit, pow(facing, 10.0) * 0.55);
 
   float fresnel = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 4.0);
+  // The sky in the water, darkened and tinted by the sea, so the water
+  // stays teal and does not turn the grey of a mirror.
   vec3 sky = skyColor(normalize(vec3(r.x, max(r.y, 0.0), r.z)));
-  col = mix(col, sky, 0.12 + 0.5 * fresnel);
+  sky = mix(sky, uWater, 0.4) * 0.85;
+  col = mix(col, sky, 0.1 + 0.38 * fresnel);
 
   // The sun's path: a sharp glint on the facets that face it, and a broader sheen.
   float s = max(dot(r, uSunDir), 0.0);
   float glint = pow(s, 700.0) * 3.0 + pow(s, 90.0) * 0.35 + pow(s, 14.0) * 0.05;
   col += uSunColor * glint * uSunVisible;
 
+  // Looking down into the water close by, it is deep and dark, not lit.
+  col = mix(col, uDeep, near * 0.45 * (1.0 - fresnel));
+
   // Pearl Aqua catches on the highest crests.
   col += uCrest * smoothstep(0.62, 1.0, vHeight) * 0.07 * (1.0 - fresnel);
 
   // Haze: the far water takes the colour of the sky at the horizon.
-  vec3 horizon = skyColor(normalize(vec3(-v.x, 0.0, -v.z)));
+  // A little deeper than the sky itself, so that the sea meets the sky in a
+  // line and does not fade into it as grey.
+  vec3 horizon = mix(skyColor(normalize(vec3(-v.x, 0.0, -v.z))), uWater, 0.3) * 0.92;
   col = mix(col, horizon, smoothstep(uHazeNear, uHazeFar, dist));
 
   gl_FragColor = vec4(col, 1.0);
@@ -143,9 +167,11 @@ export interface Sea {
 }
 
 export function createSea(uniforms: SkyUniforms, detail: 'high' | 'low'): Sea {
-  const cell = detail === 'high' ? 1.25 : 1.4
-  const inner = detail === 'high' ? 40 : 30
-  const growth = detail === 'high' ? 1.06 : 1.08
+  // Phones look down at more of the near water in portrait, so their grid is
+  // as fine near the viewer and grows a little faster further out.
+  const cell = detail === 'high' ? 1.25 : 1.1
+  const inner = detail === 'high' ? 40 : 34
+  const growth = detail === 'high' ? 1.06 : 1.075
   const side = axis(cell, inner, growth, 620)
   const xs = [...side.map((x) => -x).reverse(), 0, ...side]
   // Little is needed behind the viewer, who always looks ahead.
@@ -165,6 +191,11 @@ export function createSea(uniforms: SkyUniforms, detail: 'high' | 'low'): Sea {
       uSunColor: { value: new Color(PALETTE.goldenOrange).lerp(new Color(PALETTE.wheat), 0.35) },
       uHazeNear: { value: 70 },
       uHazeFar: { value: 560 },
+      // Where the water turns from smooth to faceted. On phones it stays
+      // smooth all the way out: their screens are too coarse for distant
+      // facets, which alias into bands.
+      uSmoothNear: { value: detail === 'high' ? 14 : 900 },
+      uSmoothFar: { value: detail === 'high' ? 34 : 1000 },
     },
     vertexShader: SEA_VERTEX,
     fragmentShader: SEA_FRAGMENT,

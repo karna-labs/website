@@ -14,22 +14,18 @@ function hasWebGL2(): boolean {
   }
 }
 
-// Runs `start` once the page has been drawn and the browser has a moment to
-// spare, so that the text is on the screen before the scene is fetched.
+// Runs `start` just after the page's first frame is on the screen: the text
+// is drawn first, and the scene is built straight after it, without waiting
+// for every image of the page to arrive.
 function afterFirstPaint(start: () => void): () => void {
-  let idle: number | undefined
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const schedule = () => {
-    // Safari has no requestIdleCallback; a short wait does the same there.
-    if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(start, { timeout: 1500 })
-    else timer = setTimeout(start, 200)
-  }
-  if (document.readyState === 'complete') schedule()
-  else window.addEventListener('load', schedule, { once: true })
+  let outer = 0
+  let inner = 0
+  outer = requestAnimationFrame(() => {
+    inner = requestAnimationFrame(start)
+  })
   return () => {
-    window.removeEventListener('load', schedule)
-    if (idle !== undefined) window.cancelIdleCallback(idle)
-    if (timer !== undefined) clearTimeout(timer)
+    cancelAnimationFrame(outer)
+    cancelAnimationFrame(inner)
   }
 }
 
@@ -38,7 +34,7 @@ const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 /**
  * The stage behind every page: a sky, a sun and the sea. A gradient in CSS
  * is shown at once, and stays where WebGL is missing or fails; the 3D scene
- * is loaded after the first paint and fades in over it. There is one scene
+ * is fetched at once, built after the first paint, and fades in over it. There is one scene
  * for the whole visit: it stays when the page changes and only its mode
  * changes.
  */
@@ -69,15 +65,26 @@ export function SceneStage({ mode }: { mode: SceneMode }) {
       controller.current = null
     }
 
+    // The scene's code is fetched at once, alongside the rest of the page,
+    // so that it is usually here by the time the first frame is drawn.
+    const capable = hasWebGL2()
+    const world = capable ? import('./world') : null
+    world?.catch(() => {
+      fail()
+    })
+
     const cancelStart = afterFirstPaint(() => {
-      if (cancelled || !hasWebGL2()) return
-      import('./world')
+      if (cancelled || !world) return
+      world
         .then(({ createWorld }) => {
           if (cancelled) return
           controller.current = createWorld(element, {
             mode: modeRef.current,
             reducedMotion: motion.matches,
             onReady: () => {
+              // A mark in the browser's performance timeline, for measuring how
+              // soon the scene appears.
+              performance.mark('karna-scene-ready')
               if (!cancelled) setReady(true)
             },
             onFail: fail,

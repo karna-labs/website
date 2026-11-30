@@ -305,8 +305,10 @@ export function createWorld(container: HTMLElement, options: SceneOptions): Scen
     last = stamp
     render(Math.min(0.1, elapsed / 1000))
   }
+  // Nothing is drawn until the shaders are ready (see `begin` below).
+  let begun = false
   const start = () => {
-    if (frame !== 0 || disposed || document.hidden || !onScreen) return
+    if (!begun || frame !== 0 || disposed || document.hidden || !onScreen) return
     last = 0
     if (reduced) {
       frame = window.requestAnimationFrame(() => {
@@ -353,8 +355,24 @@ export function createWorld(container: HTMLElement, options: SceneOptions): Scen
   document.addEventListener('visibilitychange', onVisibility)
   canvas.addEventListener('webglcontextlost', onLost)
 
-  cards.load(redrawIfStill)
-  start()
+  // The shaders are compiled before the first frame, off the main thread
+  // where the browser can, so the scene does not stall as it appears. The
+  // product tiles' images are fetched once the scene is up.
+  const begin = () => {
+    if (begun || disposed) return
+    begun = true
+    start()
+    const later = () => {
+      cards.load(redrawIfStill)
+    }
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(later, { timeout: 2000 })
+    else setTimeout(later, 300)
+  }
+  update(0)
+  Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(overlay, overlayCamera)])
+    .then(begin, begin)
+  // Never wait on compiling for long.
+  setTimeout(begin, 1200)
 
   function disposeObject(object: Object3D) {
     object.traverse((child) => {

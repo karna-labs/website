@@ -20,7 +20,7 @@
 //   web/icon-192.png          -> public/icon-192.png
 //   web/icon-512.png          -> public/icon-512.png             also the maskable icon
 //   web/og-image.png          -> public/og-image.png             the link preview
-//   <product>/icon-3d-512.png -> src/assets/brand/family3d/<product>.png   the 3D K of each product
+//   <product>/icon-3d-256.png -> src/assets/brand/family3d/<product>.png   the 3D K of each product
 //   website/icon-3d-512.png   -> brand/icon-3d.png               the README's logo
 //
 // From the screenshots, 540x960 each:
@@ -67,7 +67,7 @@ const BRAND_FILES = [
   ['web/icon-512.png', 'public/icon-512.png'],
   ['web/og-image.png', 'public/og-image.png'],
   ['website/icon-3d-512.png', 'brand/icon-3d.png'],
-  ...FAMILY.map((product) => [`${product}/icon-3d-512.png`, `src/assets/brand/family3d/${product}.png`]),
+  ...FAMILY.map((product) => [`${product}/icon-3d-256.png`, `src/assets/brand/family3d/${product}.png`]),
 ]
 
 // ---------------------------------------------------------------------------
