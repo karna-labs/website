@@ -33,11 +33,11 @@ export const SECURITY_BUILT: SecurityFact[] = [
   },
   {
     title: 'Every app is confined',
-    text: 'Its own view of the file system, its own process list, no network without the network permission, no capability in any set, and a filter that refuses the system calls no app should make. If the environment cannot be set up, the app is not started.',
+    text: 'Its own view of the file system, its own process list, no network without the network permission, no capability in any set, a filter that refuses the system calls no app should make, and limits on its memory and processor time that it cannot see or change. If the environment cannot be set up, the app is not started.',
   },
   {
     title: 'Signed packages',
-    text: 'An app is one signed .kpk file. The device installs it only if the signature matches a publisher key in the read-only system image. A file changed by a single bit is refused.',
+    text: 'An app is one signed .kpk file. The device installs it only if the signature matches a publisher key in the read-only system image. A file changed by a single bit is refused, and so is an older version than the one installed.',
   },
   {
     title: 'One file at a time',
@@ -63,7 +63,7 @@ export const SECURITY_GOALS: SecurityGoal[] = [
 export const SECURITY_LIMITS: string[] = [
   'The developer console is an open root shell. Authenticated developer access is planned.',
   'The screen lock keeps a person out of the interface. It does not encrypt anything.',
-  'An app’s use of memory, processor time and disk space is not limited.',
+  'An app’s use of disk space is not limited. An app can fill the data partition.',
   'The system-call filter lists what is refused. Every other call is allowed.',
   'Nobody outside the project has reviewed the design or the code.',
 ]

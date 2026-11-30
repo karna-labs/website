@@ -37,14 +37,15 @@ The source of `karna`, `core` and `apps` is being prepared for public release.
 | SDK reference | **Planned** | API documentation for `karna_sdk` and `karna_ui`, generated from the source and published on this website. |
 | Sample apps and templates | **Planned** | Small, complete apps that show one thing each: the bus, permissions, the file picker, translations. |
 | Developer images | **Planned** | Ready-built emulator images, so that a developer can run KARNA OS without the first build, which takes one to two hours. |
-| Continuous integration on every repository | **Planned** | The website repository already builds, checks and tests itself on every push. The others are tested by hand with `make test` and `make boot-test`. |
+| Continuous integration for `core` and `website` | **Implemented** | On every push and pull request, `core` runs the Rust services' tests, the SDK packages' checks and the translation check. The website builds, checks and tests itself on every push. The image build and `make boot-test` are run by hand. |
+| Continuous integration for `apps` | **Planned** | The `apps` repository is not yet checked on every push. |
 | Opening the source | **In development** | The licence is chosen (Apache-2.0). `karna`, `core` and `apps` become public when the maintainers decide. |
 
 ### Later: a phone and a store
 
 | Item | Status | Where it stands |
 |---|---|---|
-| App store | **Planned** | A catalogue of signed packages, a review step, and a store app on the device. Installing from a package file or a local catalogue comes first, and is **In development**. |
+| App store | **Planned** | A catalogue of signed packages, a review step, and a store app on the device. Installing an app from a package file through the interface is already **Implemented** in the emulator. |
 | A reference phone | **Planned** | Bring-up on a phone with good mainline Linux support: display, touch, Wi-Fi, audio, battery, then modem; then calls and messages (VoLTE in India), camera, GPU graphics. |
 | Signed system updates with rollback, verified boot, authenticated developer access | **Planned** | None of these exists yet. |
 | A security audit, then certification | **Planned** | For a device release. |

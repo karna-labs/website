@@ -19,7 +19,7 @@ A service declares, for each method and event, the permission a caller must hold
 A manifest lists what an app asks for. That is a request, not a grant.
 
 - An app shipped in the system image holds what its shipped manifest asks for.
-- An installed app holds nothing until the person approves it. The same is true of any permission an update adds.
+- An installed app holds nothing until the person approves it. The same is true of any permission an update adds, and an approval that an update stopped asking for is forgotten.
 - Permissions are approved and withdrawn in the Apps app, one switch per permission, or with `karna-pkg grant` from the developer shell.
 - Until a permission is approved the app runs without it, and the bus refuses the calls that need it. Withdrawing a permission stops the app.
 
@@ -36,6 +36,7 @@ Every app, and the home screen, runs in an environment of its own. If that envir
 | Network | Without the `network` permission, a network namespace of its own with one loopback interface and nothing else. None of the apps shipped with the system holds the permission. |
 | Privileges | No capability in any set, and `no_new_privs` is set, so executing a program can never give it more. |
 | Limits | At most 1024 open files (it may raise that to 4096) and at most 512 processes and threads. |
+| Memory and processor time | A control group of its own. The home screen may use 768 MiB of memory and any other app 512 MiB. Memory is reclaimed from an app before it reaches its limit, and an app that runs out is ended as a whole. No app may use more than two processors' worth of time. The app cannot see or change its limits. |
 | System calls | A seccomp filter refuses the calls no app has any business making: mounting, making namespaces, looking into other processes, loading kernel modules, setting the clock, unusual socket families and others. A refused call fails with `EPERM`. |
 
 ### Signed packages and trusted keys
@@ -43,6 +44,15 @@ Every app, and the home screen, runs in an environment of its own. If that envir
 An app is delivered as one signed `.kpk` file. The signature is Ed25519 over a SHA-512 hash of the contents. The device installs a package only if the signature matches a publisher key in `/etc/karna/keys`, which is part of the read-only system image. A file changed by a single bit, or with anything appended, is refused, and nothing in the file is interpreted before the signature passes.
 
 A development image trusts one key: the developer key of the machine that built it.
+
+### Installing a package file
+
+The Apps app has **Install from Downloads**. It lists the signed package files in the person's shared Downloads folder and says what installing each would do: a new app, an update from one version to another, the version already installed, an older version, or why it cannot be installed (not signed by a trusted publisher, not an app package, damaged, too large).
+
+- Installing asks first, showing the version, the publisher's key and the permissions the app asks for. The app holds none of them until the person approves them.
+- The file is read once, and exactly the bytes that were verified are installed. A file that changed since it was listed, a link, or an older version than the installed one is refused.
+- The package file can be deleted after installing.
+- The Files app recognises a package file and says how to install it. It does not install it itself.
 
 ### A read-only system partition
 
@@ -86,7 +96,7 @@ The language model is treated as untrusted. It acts only through the bus, under 
 - **No verified boot.** The system partition is read-only but nothing checks it at boot.
 - **No disk encryption.** Whoever can read the storage reads everything without the PIN, including shared files.
 - **No system updates.** There is no way to deliver an update to the system itself.
-- **No resource limits.** An app's use of memory, processor time and disk space is not limited. An app can fill the data partition and can use all memory.
+- **No limit on disk space.** An app's memory and processor time are limited, but its use of disk space is not. An app can fill the data partition.
 - **The system-call filter is a list of what is refused.** Every other call is allowed, so a flaw in the kernel behind an ordinary call can still be reached from an app. A refused call is not recorded anywhere.
 - **The `network` permission is all or nothing.** An app that holds it is on the device's network with no further rule.
 - **The compositor treats every app alike.** What one app can learn about another through it is not restricted by the project.

@@ -19,7 +19,7 @@ The policies shared by every repository are published in the organisation's publ
 
 Contributions are accepted under the project's licence, the Apache License 2.0. As its section 5 says, what you submit to the project is under that licence unless you say otherwise. No separate contributor agreement exists. This page describes how contributing is intended to work, and the technical conventions, which are already real.
 
-Continuous integration on the repositories is also **Planned**. Today the tests are run by hand, by the person proposing the change.
+Continuous integration is **Implemented** for the `core` repository: on every push and pull request, GitHub Actions runs the Rust services' tests with no compiler warnings allowed, the SDK packages' checks and the translation check. For the `apps` repository it is **Planned**. The rest of `make test`, the image build and `make boot-test` are run by hand, by the person proposing the change.
 
 ## Which repository a change belongs in
 
@@ -78,7 +78,7 @@ You do not need to build the whole system to contribute. A translation review ne
 | Kernel | Linux 6.12 for ARM64, as Buildroot configures it for QEMU. The project's image configuration adds no kernel options of its own. |
 | Boot | `karna-init`, the project's own process 1, which mounts the data partition and supervises the services. Verified boot is **Planned**. |
 | System services | Six services on the bus (system, settings, notifications, apps, files, assistant) and the broker, in Rust. Network status and audio services are **Planned**. |
-| Security | App confinement with namespaces and a system-call filter that lists what is refused. A filter that lists what is allowed, and resource limits, are **Planned**. |
+| Security | App confinement with namespaces, a system-call filter that lists what is refused, and limits on each app's memory and processor time. A filter that lists what is allowed, and limits on disk space, are **Planned**. |
 | UI | The home screen, app drawer, notification shade and lock screen, on an interim compositor. The project's own compositor is **Planned**. |
 | SDK | `karna_sdk`, a Dart client for the bus with typed access to every service, and `karna_ui`. |
 | Applications | Eleven apps. A browser and a music app are **Planned**. |
@@ -86,7 +86,7 @@ You do not need to build the whole system to contribute. A translation review ne
 | Voice | Nothing. The device has no audio. **Planned**. |
 | Indian languages | Every screen exists in 23 languages. English and Kannada were written by the project; the other 21 are drafts. See [Improving translations](#improving-translations). |
 | Documentation | The README of each repository, the technical documents in `core/docs/`, the documents of the project as a whole in `karna`, and these pages. |
-| Testing | `make test` and `make boot-test`. Continuous integration is **Planned**. |
+| Testing | `make test` and `make boot-test`. Continuous integration runs on `core` and `website`; on `apps` it is **Planned**. |
 | Hardware | Nothing. Bringing the system up on a phone is **Planned**. |
 | Developer tooling | Scripts to build, run, install apps and drive the device, in `core/scripts/`. The `karna` command-line tool and KARNA IDE are **Planned**, in two repositories of their own, `tools` and `ide`: neither exists yet. [ecosystem.md](ecosystem.md) describes them. |
 

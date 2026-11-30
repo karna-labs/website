@@ -41,9 +41,10 @@ Nothing has yet run on a phone. Phases 1 to 3 are largely implemented in the emu
 | Networking | **Implemented** | An app has no network unless it holds the `network` permission. A network status service is **Planned**. |
 | Logging | **Implemented** | A system log and one log per app, kept in memory and lost on reboot. |
 | Package management | **Implemented** | Signed `.kpk` packages install, update and uninstall on a running device. |
-| Installing a package file from the interface | **In development** | The app manager's side is being written; today packages arrive through the developer connection. |
-| App store | **Planned** | An app to browse a catalogue, install and update. |
-| Resource limits for apps | **Planned** | Memory, processor time and disk space are not limited. |
+| Installing a package file from the interface | **Implemented** | The Apps app lists the signed `.kpk` files in the shared Downloads folder and says what installing each would do. Installing asks first, showing the version, the publisher's key and the permissions the app asks for, and the app holds none of them until the person approves them. Exactly the verified bytes are installed; a file that changed since it was listed, a link, or an older version than the installed one is refused. See [security.md](security.md#installing-a-package-file). |
+| App store | **Planned** | A catalogue of signed packages, a review step, and a store app to browse it, install and update. |
+| Limits on an app's memory and processor time | **Implemented** | Each app runs in a control group of its own: the home screen may use 768 MiB of memory, any other app 512 MiB, and no app more than two processors' worth of time. An app that runs out of memory is ended as a whole. The app cannot see or change its limits. |
+| Limits on an app's disk space | **Planned** | An app can still fill the data partition. |
 
 ## Phase 3: UI
 
@@ -74,7 +75,8 @@ Nothing has yet run on a phone. Phases 1 to 3 are largely implemented in the emu
 | Sample apps and templates | **Planned** | Small, complete apps that show one thing each: the bus, permissions, the file picker, translations. |
 | Developer images | **Planned** | Ready-built emulator images, so that KARNA OS runs without the first build of one to two hours. |
 | Testing framework | **Implemented** | `make test` runs every test that needs no device; `make boot-test` checks a booted image. |
-| Continuous integration | **Planned** | The website repository already builds, checks and tests itself on every push. The other repositories are tested by hand. |
+| Continuous integration for `core` and `website` | **Implemented** | On every push and pull request, `core` runs the Rust services' tests with no compiler warnings allowed, the SDK packages' checks and the translation check, on GitHub Actions. The website builds, checks and tests itself on every push. The image build and the boot test are still run by hand. |
+| Continuous integration for `apps` | **Planned** | The `apps` repository is not yet checked on every push. |
 
 [ecosystem.md](ecosystem.md) describes the tools for app developers in full: the command-line tool, the IDE, and the stages they come in.
 
@@ -127,16 +129,16 @@ See [ai.md](ai.md).
 
 The current target is the Developer Edition: a complete system in the emulator that a developer can build apps for, install them on and use day to day. Everything in it can be built and verified without phone hardware. Still open:
 
-- installing apps from the interface and from a catalogue;
+- installing apps from a catalogue;
 - asking for a permission when an app first needs it;
 - signed system updates with rollback;
 - verified boot;
 - authenticated developer access in place of the open root console;
 - sound;
 - the project's own compositor, and with it back and home gestures and an app switcher;
-- a system-call filter that lists what is allowed, and limits on an app's memory, processor time and disk space;
+- a system-call filter that lists what is allowed, and limits on an app's disk space;
 - a network status service, a browser and a music app;
-- continuous integration and pinned, reproducible builds.
+- continuous integration for the `apps` repository, and pinned, reproducible builds.
 
 The tools for app developers that follow it, the `karna` command-line tool and KARNA IDE among them, are set out in [ecosystem.md](ecosystem.md).
 

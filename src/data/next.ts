@@ -47,7 +47,8 @@ export const STAGES: Stage[] = [
       { name: 'SDK reference', status: 'planned', note: 'API documentation for karna_sdk and karna_ui, generated from the source and published on this website.' },
       { name: 'Sample apps and templates', status: 'planned', note: 'Small, complete apps that show one thing each: the bus, permissions, the file picker, translations.' },
       { name: 'Developer images', status: 'planned', note: 'Ready-built emulator images, so KARNA OS runs without the first build of one to two hours.' },
-      { name: 'Continuous integration on every repository', status: 'planned', note: 'The website repository already builds, checks and tests itself on every push. The others are tested by hand.' },
+      { name: 'Continuous integration for core and website', status: 'implemented', note: 'On every push and pull request, core runs the Rust services’ tests, the SDK packages’ checks and the translation check. The website builds, checks and tests itself on every push.' },
+      { name: 'Continuous integration for apps', status: 'planned', note: 'The apps repository is not yet checked on every push. The image build and the boot test are run by hand.' },
       { name: 'Opening the source', status: 'in-development', note: 'The licence is chosen. karna, core and apps become public when the maintainers decide.' },
     ],
   },
@@ -56,7 +57,7 @@ export const STAGES: Stage[] = [
     name: 'Later',
     title: 'A phone and a store',
     items: [
-      { name: 'App store', status: 'planned', note: 'A catalogue of signed packages, a review step, and a store app on the device. Installing from a package file or a local catalogue comes first, and is in development.' },
+      { name: 'App store', status: 'planned', note: 'A catalogue of signed packages, a review step, and a store app on the device. Installing an app from a package file through the interface already works in the emulator.' },
       { name: 'A reference phone', status: 'planned', note: 'A phone with good mainline Linux support: display, touch, Wi-Fi, audio, battery, then modem; then calls and messages, camera, GPU graphics.' },
       { name: 'Updates, verified boot, developer access', status: 'planned', note: 'Signed system updates with rollback, verified boot, and authenticated developer access.' },
       { name: 'A security audit, then certification', status: 'planned', note: 'Before any device release.' },

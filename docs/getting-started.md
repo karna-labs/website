@@ -31,7 +31,8 @@ Every capability in this documentation carries one of four words.
 | App confinement | **Implemented** | Each app is its own Linux user in its own view of the files, processes and network. |
 | Assistant | **Implemented** | A small language model on the device. It opens apps and changes the theme or the language, and answers questions in English. |
 | Languages | **Implemented** | 23 languages. English and Kannada were written by the project; the other 21 are draft translations awaiting review by native speakers. |
-| Installing a package file from the interface | **In development** | The app manager's side is being written. Today packages reach the device through the developer connection. |
+| Installing a package file from the interface | **Implemented** | The Apps app installs a signed package file from the Downloads folder, after showing its version, its publisher's key and the permissions it asks for. |
+| Limits on an app's memory and processor time | **Implemented** | Each app runs in a control group of its own. Limits on disk space are **Planned**. |
 | A prompt when an app first needs a permission | **Planned** | Today permissions are approved with switches in the Apps app. |
 | Sound and voice | **Planned** | The device has no audio. |
 | System updates, verified boot, disk encryption | **Planned** | See [security.md](security.md#known-limits). |

@@ -65,9 +65,10 @@ export const ROADMAP: RoadmapPhase[] = [
       { name: 'Networking', status: 'implemented', note: 'An app has no network unless it holds the network permission. A network status service is planned.' },
       { name: 'Logging', status: 'implemented', note: 'A system log and one log per app, kept in memory and lost on reboot.' },
       { name: 'Package management', status: 'implemented', note: 'Signed .kpk packages install, update and uninstall on a running device.' },
-      { name: 'Installing a package file from the interface', status: 'in-development', note: 'The app manager’s side is being written; today packages arrive through the developer connection.' },
-      { name: 'App store', status: 'planned', note: 'An app to browse a catalogue, install and update.' },
-      { name: 'Resource limits for apps', status: 'planned', note: 'Memory, processor time and disk space are not limited.' },
+      { name: 'Installing a package file from the interface', status: 'implemented', note: 'The Apps app lists the signed .kpk files in the shared Downloads folder and says what installing each would do. Installing asks first, showing the version, the publisher’s key and the permissions the app asks for, and the app holds none of them until the person approves them. Exactly the verified bytes are installed; a file that changed since it was listed, a link, or an older version than the installed one is refused.' },
+      { name: 'App store', status: 'planned', note: 'A catalogue of signed packages, a review step, and a store app to browse it, install and update.' },
+      { name: 'Limits on an app’s memory and processor time', status: 'implemented', note: 'Each app runs in a control group of its own: the home screen may use 768 MiB of memory, any other app 512 MiB, and no app more than two processors’ worth of time. An app that runs out of memory is ended as a whole. The app cannot see or change its limits.' },
+      { name: 'Limits on an app’s disk space', status: 'planned', note: 'An app can still fill the data partition.' },
     ],
   },
   {
@@ -104,7 +105,8 @@ export const ROADMAP: RoadmapPhase[] = [
       { name: 'Sample apps and templates', status: 'planned', note: 'Small, complete apps that show one thing each: the bus, permissions, the file picker, translations.' },
       { name: 'Developer images', status: 'planned', note: 'Ready-built emulator images, so that KARNA OS runs without the first build of one to two hours.' },
       { name: 'Testing framework', status: 'implemented', note: 'make test runs every test that needs no device; make boot-test checks a booted image.' },
-      { name: 'Continuous integration', status: 'planned', note: 'The website repository already builds, checks and tests itself on every push. The other repositories are tested by hand.' },
+      { name: 'Continuous integration for core and website', status: 'implemented', note: 'On every push and pull request, core runs the Rust services’ tests with no compiler warnings allowed, the SDK packages’ checks and the translation check. The website builds, checks and tests itself on every push. The image build and the boot test are still run by hand.' },
+      { name: 'Continuous integration for apps', status: 'planned', note: 'The apps repository is not yet checked on every push.' },
     ],
   },
   {

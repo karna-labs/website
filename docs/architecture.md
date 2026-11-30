@@ -128,7 +128,7 @@ The kernel is Linux 6.12 for ARM64. The image is built with Buildroot from its Q
 4. Inside, a second `karna-confine` process builds the app's view of the file system, gives up root, and starts the app with a filter on its system calls.
 5. The app manager answers the launch only after the launcher reports that the app's program has been executed.
 
-By the time the app starts, nothing in its process tree runs as root. If the environment cannot be set up, the app is not started; there is no unconfined way to run an app. [security.md](security.md) describes what an app can and cannot reach.
+By the time the app starts, nothing in its process tree runs as root. If the environment cannot be set up, the app is not started; there is no unconfined way to run an app. Each app also runs in a control group of its own, which limits its memory and processor time. [security.md](security.md#confinement) describes what an app can and cannot reach, and its limits.
 
 ## Where data lives
 
@@ -157,7 +157,7 @@ entries, repeated:
     contents
 ```
 
-The device installs a package only if its signature matches a publisher key it trusts, and nothing in the file is interpreted before that check passes. New files are unpacked beside the old ones and swapped in with a rename, so an interrupted install leaves the old version or the new one, never a mix. The `karna-pkg` tool creates keys, packs, inspects and installs packages.
+The device installs a package only if its signature matches a publisher key it trusts, and nothing in the file is interpreted before that check passes. New files are unpacked beside the old ones and swapped in with a rename, so an interrupted install leaves the old version or the new one, never a mix. The `karna-pkg` tool creates keys, packs, inspects and installs packages. On the device, the Apps app installs a package file from the shared Downloads folder; see [security.md](security.md#installing-a-package-file).
 
 ## The design language
 

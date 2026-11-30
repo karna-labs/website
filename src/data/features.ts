@@ -26,7 +26,6 @@ export interface Feature {
 }
 
 const done = (text: string): FeatureLine => ({ text, status: 'implemented' })
-const building = (text: string): FeatureLine => ({ text, status: 'in-development' })
 const planned = (text: string): FeatureLine => ({ text, status: 'planned' })
 
 export const FEATURES: Feature[] = [
@@ -73,7 +72,7 @@ export const FEATURES: Feature[] = [
       ],
     },
     planned: {
-      heading: 'In development and planned',
+      heading: 'Planned',
       lines: [
         planned('A prompt at the moment an app first needs a permission.'),
         planned('Encryption of the data on the device. The screen lock does not encrypt anything today.'),
@@ -154,15 +153,16 @@ export const FEATURES: Feature[] = [
         done('One script builds, signs and installs an app on the running device.'),
         done('An emulated device in QEMU, with scripts to take a screenshot, tap, swipe and type.'),
         done('make test runs every test that needs no device; make boot-test checks a booted image.'),
+        done('A signed package file in the Downloads folder installs from the Apps app, after the person sees its version, publisher key and permissions.'),
+        done('Continuous integration on the core and website repositories, on every push.'),
       ],
     },
     planned: {
-      heading: 'In development and planned',
+      heading: 'Planned',
       lines: [
-        building('Installing a package file from the interface.'),
         planned('A separate command-line tool for app developers.'),
         planned('An app store.'),
-        planned('Continuous integration on the repositories.'),
+        planned('Continuous integration on the apps repository.'),
       ],
     },
   },

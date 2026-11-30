@@ -190,7 +190,7 @@ It checks the running system:
 - a signed update installs and a tampered package is refused;
 - the device powers off cleanly.
 
-Continuous integration on the repositories is **Planned**. Today both commands are run by hand.
+Neither command runs in continuous integration, because the boot test needs a built image, which takes a long time to make, and QEMU. Both are run by hand. Continuous integration of the `core` repository is **Implemented**: on every push and pull request, GitHub Actions runs the Rust services' tests with no compiler warnings allowed, the SDK packages' checks and the translation check. Continuous integration of the `apps` repository is **Planned**.
 
 ## Next
 
