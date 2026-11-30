@@ -60,7 +60,10 @@ vec3 skyColor(vec3 d) {
   vec2 flatD = normalize(d.xz + vec2(0.0001));
   vec2 flatS = normalize(uSunDir.xz + vec2(0.0001));
   // 1 towards the sun, 0 behind the viewer.
-  float towards = dot(flatD, flatS) * 0.5 + 0.5;
+  // Clamped: rounding can take it a hair below 0, and pow() of a negative
+  // number is undefined on a graphics card (it gives NaN, which blacks out
+  // everything that reflects this sky).
+  float towards = clamp(dot(flatD, flatS) * 0.5 + 0.5, 0.0, 1.0);
   float warm = pow(towards, 2.6);
   vec3 horizon = mix(uHorizonFar, uHorizon, warm);
   vec3 col = mix(horizon, uMid, smoothstep(0.0, 0.2, pow(e, 0.8)));
