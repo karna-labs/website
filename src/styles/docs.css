@@ -254,7 +254,7 @@
 .hljs-type,
 .hljs-name,
 .hljs-meta {
-  color: #d9c9a8;
+  color: color-mix(in srgb, var(--color-sun) 45%, var(--color-ink));
 }
 
 .hljs-deletion {

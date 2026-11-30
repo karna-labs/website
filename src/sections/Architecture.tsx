@@ -88,6 +88,7 @@ export function Architecture() {
       title="Six layers, from the apps down to the hardware."
       lead="Each layer opens to show what is in it and how far along each part is. An app reaches a system service only through the SDK and the service bus."
       grid
+      scene="layers"
     >
       <Reveal>
         <ol aria-label="The layers of KARNA OS, top first" className="flex flex-col gap-2.5">

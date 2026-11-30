@@ -1,12 +1,12 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { PageButton, SourceButton } from '../components/Buttons'
-import { HeroHorizon, HorizonDivider } from '../components/Horizon'
 import { HERO_STACK } from '../data/architecture'
 import { KARNA_LINKS } from '../data/config'
 import { HERO, TRUST_BADGES } from '../data/content'
 import { Link } from '../router'
 import { topicPath } from '../routes'
+import { SceneAnchor } from '../scene/SceneAnchor'
 
 function StackBox({ name, detail, index }: { name: string; detail: string; index: number }) {
   return (
@@ -48,13 +48,11 @@ export function Hero() {
   const architecture = topicPath('architecture') ?? '/#architecture'
   const build = topicPath('build') ?? '/#developers'
   return (
-    <section aria-labelledby="hero-title" className="relative overflow-hidden">
-      <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0" />
-
-      <div className="relative">
-        <HeroHorizon />
-        <div className="wrap relative grid items-center gap-12 pb-16 pt-14 lg:grid-cols-12 lg:gap-10 lg:pb-28 lg:pt-24">
-        <div className="lg:col-span-7">
+    <section aria-labelledby="hero-title" className="relative">
+      {/* The first screen: the words on the left, and on the right the box
+          where the 3D scene floats its sun above the sea. */}
+      <div className="wrap relative grid items-center gap-4 pt-4 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-12 lg:gap-10 lg:py-16">
+        <div className="hero-copy relative lg:col-span-7">
           <p className="label flex items-center gap-2.5">
             <span aria-hidden="true" className="inline-block h-1.5 w-1.5 rounded-full bg-sun" />
             {HERO.eyebrow}
@@ -89,25 +87,26 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="lg:col-span-5">
-          <HorizonDivider className="mb-10 lg:hidden" />
-          <HeroStack />
-        </div>
-        </div>
+        <SceneAnchor name="emblem" className="-order-1 h-56 sm:h-72 lg:order-none lg:col-span-5 lg:h-[30rem]" />
       </div>
 
-      <div className="wrap relative pb-12 pt-2 lg:pt-10">
-        <p className="text-[1.02rem] text-ink">{HERO.motto}</p>
-        <ul aria-label="What the project stands for" className="mt-5 flex flex-wrap gap-2">
-          {TRUST_BADGES.map((badge) => (
-            <li
-              key={badge}
-              className="rounded-md border border-line-strong bg-page px-3 py-1.5 font-mono text-[0.66rem] font-medium uppercase tracking-[0.12em] text-ink-2"
-            >
-              {badge}
-            </li>
-          ))}
-        </ul>
+      <div className="wrap relative grid gap-4 pb-6 lg:grid-cols-12">
+        <div className="glass px-6 py-8 md:px-10 lg:col-span-7">
+          <p className="text-[1.02rem] text-ink">{HERO.motto}</p>
+          <ul aria-label="What the project stands for" className="mt-5 flex flex-wrap gap-2">
+            {TRUST_BADGES.map((badge) => (
+              <li
+                key={badge}
+                className="rounded-md border border-line-strong bg-page px-3 py-1.5 font-mono text-[0.66rem] font-medium uppercase tracking-[0.12em] text-ink-2"
+              >
+                {badge}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="glass px-6 py-8 md:px-8 lg:col-span-5">
+          <HeroStack />
+        </div>
       </div>
     </section>
   )

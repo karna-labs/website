@@ -46,6 +46,9 @@ test('passes on a good build at the root of a domain', () => {
   const result = assertPasses(site)
   assert.match(result.stdout, /routes\s+4/)
   assert.match(result.stdout, /JavaScript\s+\d+\.\d kB gzipped in 2 files/)
+  // app.js is named by the page; chunk.js is fetched by import() and so later.
+  assert.match(result.stdout, /at once\s+\d+\.\d kB gzipped in 1 file\b/)
+  assert.match(result.stdout, /later\s+\d+\.\d kB gzipped in 1 file; the largest is assets\/chunk\.js/)
   assert.match(result.stdout, /CSS\s+\d+\.\d kB gzipped in 1 file\b/)
   assert.doesNotMatch(result.stdout, /warning:/)
 })
@@ -350,18 +353,46 @@ test('finds metadata that points at a missing file or at another address', () =>
   assert.match(result.stderr, /twitter:image "\/og-image\.png" must be a full address beginning with https:\/\/example\.org\//)
 })
 
-test('warns, without failing, when the JavaScript is above its budget', () => {
-  const site = builtProject()
-  // Digits that do not repeat compress badly, which is what the test needs.
+// Text that compresses badly, so that it stays large when gzipped.
+function incompressible(length) {
   let state = 12345
   let digits = ''
-  while (digits.length < 600_000) {
+  while (digits.length < length) {
     state = (state * 1103515245 + 12345) % 2147483648
     digits += state.toString(16)
   }
-  site.write('dist/assets/chunk.js', `export default "${digits}";`)
+  return digits
+}
+
+test('warns, without failing, when the JavaScript a page runs at once is above its budget', () => {
+  const site = builtProject()
+  site.write('dist/assets/app.js', `${site.read('dist/assets/app.js')}export const data="${incompressible(600_000)}";`)
   const result = assertPasses(site)
-  assert.match(result.stdout, /warning: The JavaScript in dist\/assets is \d+\.\d kB gzipped, above the budget of 120\.0 kB/)
+  assert.match(result.stdout, /warning: The JavaScript a page runs at once is \d+\.\d kB gzipped, above the budget of 120\.0 kB\. The largest file is assets\/app\.js/)
+  assert.doesNotMatch(result.stdout, /a script loaded later/)
+})
+
+test('counts a script imported by a statement as run at once', () => {
+  const site = builtProject()
+  site.write('dist/assets/app.js', `import{shared}from"./shared.js";${site.read('dist/assets/app.js')}`)
+  site.write('dist/assets/shared.js', `export const shared="${incompressible(600_000)}";`)
+  const result = assertPasses(site)
+  assert.match(result.stdout, /at once\s+\d+\.\d kB gzipped in 2 files/)
+  assert.match(result.stdout, /warning: The JavaScript a page runs at once is .* The largest file is assets\/shared\.js/)
+})
+
+test('keeps a large script loaded later out of the first budget, with a budget of its own', () => {
+  const site = builtProject()
+  site.write('dist/assets/chunk.js', `export default "${incompressible(300_000)}";`)
+  let result = assertPasses(site)
+  assert.doesNotMatch(result.stdout, /warning: The JavaScript a page runs at once/)
+  assert.doesNotMatch(result.stdout, /a script loaded later/)
+  assert.match(result.stdout, /later\s+\d+\.\d kB gzipped in 1 file; the largest is assets\/chunk\.js/)
+
+  site.write('dist/assets/chunk.js', `export default "${incompressible(600_000)}";`)
+  result = assertPasses(site)
+  assert.match(result.stdout, /warning: assets\/chunk\.js, a script loaded later, is \d+\.\d kB gzipped, above the budget of 200\.0 kB for one such script/)
+  assert.doesNotMatch(result.stdout, /warning: The JavaScript a page runs at once/)
 })
 
 test('lists every problem in one run', () => {

@@ -122,9 +122,9 @@ export function DocPage({ doc }: { doc: DocEntry }) {
   }
 
   return (
-    <div className="wrap grid gap-x-12 py-10 md:py-16 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_13rem]">
+    <div className="wrap grid gap-x-6 py-8 md:py-12 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_15rem]">
       <aside className="hidden lg:block">
-        <nav aria-label="Documentation pages" className="sticky top-24">
+        <nav aria-label="Documentation pages" className="glass sticky top-24 px-5 py-6">
           <Link to="/docs/" className="label mb-4 block transition-colors hover:text-ink">
             Documentation
           </Link>
@@ -132,7 +132,7 @@ export function DocPage({ doc }: { doc: DocEntry }) {
         </nav>
       </aside>
 
-      <article className="min-w-0">
+      <article className="paper min-w-0 px-5 py-8 sm:px-8 md:px-12 md:py-12">
         <nav aria-label="Breadcrumb" className="label">
           <Link to="/docs/" className="transition-colors hover:text-ink">
             Documentation
@@ -210,7 +210,7 @@ export function DocPage({ doc }: { doc: DocEntry }) {
 
       {headings.length > 0 && (
         <aside className="hidden xl:block">
-          <nav aria-label="On this page" className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+          <nav aria-label="On this page" className="glass sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto px-5 py-6">
             <p className="label mb-3">On this page</p>
             <Outline headings={headings} />
           </nav>

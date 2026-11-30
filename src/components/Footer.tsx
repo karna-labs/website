@@ -7,7 +7,7 @@ import { Mark } from './Mark'
 
 export function Footer() {
   return (
-    <footer className="border-t border-line">
+    <footer className="footer-glass mt-10 border-t border-line">
       <div className="wrap grid gap-12 py-16 md:grid-cols-12">
         <div className="md:col-span-6">
           <div className="flex items-center gap-2.5">

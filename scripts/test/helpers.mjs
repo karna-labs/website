@@ -121,7 +121,7 @@ export function makeProject(options = {}) {
   write('dist/assets/chunk.js', `export default '<a href="${base}docs/getting-started/#first-steps">Start</a>';`)
   write(
     'dist/assets/app.css',
-    `body{background:#0b0b0d url(${base}assets/grid.svg)}@font-face{font-family:Plex;src:url(./plex.woff2)}`,
+    `body{background:#001219 url(${base}assets/grid.svg)}@font-face{font-family:Plex;src:url(./plex.woff2)}`,
   )
   write('dist/assets/grid.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><path d="M0 0h8v8"/></svg>')
   write('dist/assets/plex.woff2', Buffer.from([0x77, 0x4f, 0x46, 0x32, 0, 1, 0, 0]))

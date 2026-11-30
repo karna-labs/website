@@ -48,8 +48,13 @@ const LIBRARY_MESSAGE_ADDRESSES = ['https://react.dev/errors/']
 // written exactly as they appear in the bundle. Empty unless one turns up.
 const IGNORED_SCRIPT_PATHS = []
 
-// Above this much gzipped JavaScript the script prints a warning.
+// Above this much gzipped JavaScript the script prints a warning. The first
+// budget is for the scripts a page runs as soon as it loads: the ones its
+// HTML names and everything they import. The second is for any one script
+// fetched later with import(), such as the 3D scene with three.js, which
+// is loaded only after the text of the page is on the screen.
 const SCRIPT_BUDGET_BYTES = 120_000
+const LATER_SCRIPT_BUDGET_BYTES = 200_000
 
 // The metadata every page must carry besides its title, description,
 // canonical link, manifest link and icon link.
@@ -555,10 +560,53 @@ function checkHosts(site, build, report) {
   }
 }
 
-// The gzipped size of the scripts and of the style sheets in dist/assets.
-function measureAssets(build, report) {
-  const sizes = { js: { files: 0, bytes: 0 }, css: { files: 0, bytes: 0 } }
-  let largest = { file: '', bytes: 0 }
+// The addresses a script imports with an import or export statement:
+// `import"./a.js"`, `import{x}from"./a.js"`, `export*from"./a.js"`. An
+// import() call is not one of them: what it names is fetched later.
+function staticImports(script) {
+  const found = []
+  const pattern = /(?:^|[;}\s])(?:import|export)\s*(?:[\w$*{}\s,]*?\bfrom\s*)?(["'`])([^"'`]+)\1/g
+  for (const match of script.matchAll(pattern)) found.push(match[2])
+  return found
+}
+
+// The scripts in dist/assets that the home page runs as soon as it loads:
+// those named by its <script src> tags, and every script they import with a
+// statement, at any depth.
+function initialScripts(site, build) {
+  const initial = new Set()
+  const queue = []
+  const add = (file) => {
+    if (file === null || initial.has(file) || !build.fileSet.has(file)) return
+    initial.add(file)
+    queue.push(file)
+  }
+  for (const tag of build.pages.get('index.html')?.tags ?? []) {
+    const src = tag.name === 'script' ? tag.attributes.get('src') : undefined
+    if (src === undefined) continue
+    const place = locate(site, src.trim(), 'index.html')
+    add(place.type === 'inside' ? place.relative : null)
+  }
+  while (queue.length > 0) {
+    const file = queue.shift()
+    for (const address of staticImports(build.read(file).toString('utf8'))) {
+      if (address.startsWith('./') || address.startsWith('../')) add(posix.join(posix.dirname(file), address))
+    }
+  }
+  return initial
+}
+
+// The gzipped size of the scripts and of the style sheets in dist/assets,
+// with the scripts split into those that run at once and those loaded later.
+function measureAssets(site, build, report) {
+  const sizes = {
+    js: { files: 0, bytes: 0 },
+    initial: { files: 0, bytes: 0 },
+    later: { files: 0, bytes: 0, largest: { file: '', bytes: 0 } },
+    css: { files: 0, bytes: 0 },
+  }
+  const initial = initialScripts(site, build)
+  let largestInitial = { file: '', bytes: 0 }
   for (const file of build.files) {
     if (!file.startsWith('assets/')) continue
     const extension = extensionOf(file)
@@ -567,12 +615,27 @@ function measureAssets(build, report) {
     const bytes = gzipSync(build.read(file), { level: 9 }).length
     sizes[kind].files += 1
     sizes[kind].bytes += bytes
-    if (kind === 'js' && bytes > largest.bytes) largest = { file, bytes }
+    if (kind !== 'js') continue
+    if (initial.has(file)) {
+      sizes.initial.files += 1
+      sizes.initial.bytes += bytes
+      if (bytes > largestInitial.bytes) largestInitial = { file, bytes }
+    } else {
+      sizes.later.files += 1
+      sizes.later.bytes += bytes
+      if (bytes > sizes.later.largest.bytes) sizes.later.largest = { file, bytes }
+    }
   }
-  if (sizes.js.bytes > SCRIPT_BUDGET_BYTES) {
+  if (sizes.initial.bytes > SCRIPT_BUDGET_BYTES) {
     report.warn(
-      `The JavaScript in dist/assets is ${kilobytes(sizes.js.bytes)} gzipped, above the budget of ${kilobytes(SCRIPT_BUDGET_BYTES)}. ` +
-        `The largest file is ${largest.file} (${kilobytes(largest.bytes)}).`,
+      `The JavaScript a page runs at once is ${kilobytes(sizes.initial.bytes)} gzipped, above the budget of ${kilobytes(SCRIPT_BUDGET_BYTES)}. ` +
+        `The largest file is ${largestInitial.file} (${kilobytes(largestInitial.bytes)}).`,
+    )
+  }
+  if (sizes.later.largest.bytes > LATER_SCRIPT_BUDGET_BYTES) {
+    report.warn(
+      `${sizes.later.largest.file}, a script loaded later, is ${kilobytes(sizes.later.largest.bytes)} gzipped, ` +
+        `above the budget of ${kilobytes(LATER_SCRIPT_BUDGET_BYTES)} for one such script.`,
     )
   }
   return sizes
@@ -604,7 +667,7 @@ function main() {
   checkMetadata(site, build, report)
   checkWords(build, report)
   checkHosts(site, build, report)
-  const sizes = measureAssets(build, report)
+  const sizes = measureAssets(site, build, report)
 
   console.log(`verify: ${site.dist}`)
   console.log(`  base path     ${site.base}`)
@@ -621,6 +684,9 @@ function main() {
     )
   }
   console.log(`  JavaScript    ${kilobytes(sizes.js.bytes)} gzipped in ${plural(sizes.js.files, 'file', 'files')}`)
+  console.log(`    at once     ${kilobytes(sizes.initial.bytes)} gzipped in ${plural(sizes.initial.files, 'file', 'files')}`)
+  const largestLater = sizes.later.files > 0 ? `; the largest is ${sizes.later.largest.file} (${kilobytes(sizes.later.largest.bytes)})` : ''
+  console.log(`    later       ${kilobytes(sizes.later.bytes)} gzipped in ${plural(sizes.later.files, 'file', 'files')}${largestLater}`)
   console.log(`  CSS           ${kilobytes(sizes.css.bytes)} gzipped in ${plural(sizes.css.files, 'file', 'files')}`)
   for (const warning of report.warnings) console.log(`  warning: ${warning}`)
 

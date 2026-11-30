@@ -57,7 +57,7 @@ export function BuiltInPublic() {
   const hasOrganization = KARNA_LINKS.organization !== null
   const firstIsGithub = hasSource || hasOrganization
   return (
-    <Section id="source" number="12" label="GitHub" title={BUILT_IN_PUBLIC.headline} lead={BUILT_IN_PUBLIC.text}>
+    <Section id="source" number="12" label="GitHub" title={BUILT_IN_PUBLIC.headline} lead={BUILT_IN_PUBLIC.text} scene="family">
       <Reveal>
         {!SOURCE_PUBLIC && (
           <p className="max-w-[68ch] rounded-[0.55rem] border border-line-strong bg-surface px-5 py-4 text-[0.95rem]">

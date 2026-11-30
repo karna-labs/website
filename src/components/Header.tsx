@@ -73,7 +73,7 @@ export function Header() {
     <header
       ref={headerRef}
       onKeyDown={onKeyDown}
-      className="sticky top-0 z-40 border-b border-line bg-page"
+      className="header-glass sticky top-0 z-40 border-b border-line"
     >
       <div className="wrap flex h-16 items-center justify-between gap-4">
         <Link

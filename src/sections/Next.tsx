@@ -63,7 +63,7 @@ function ToolCard({ tool }: { tool: ToolPlan }) {
 /** The plan for the developer ecosystem: three stages, then the IDE and the command-line tool. */
 export function Next() {
   return (
-    <Section id="next" number="10" label="What comes next" title={NEXT.headline} lead={NEXT.lead}>
+    <Section id="next" number="10" label="What comes next" title={NEXT.headline} lead={NEXT.lead} scene="beacons">
       <Reveal>
         <ol aria-label="Stages" className="grid gap-2.5 lg:grid-cols-3">
           {STAGES.map((stage) => (

@@ -6,22 +6,27 @@
    border-line, font-mono and so on), so components never write a colour. */
 @theme {
   --color-*: initial;
-  --color-page: #0b0b0d;
-  --color-surface: #121215;
-  --color-raised: #19191e;
-  --color-terminal: #0e0e11;
-  --color-line: #25252b;
-  --color-line-strong: #3a3a42;
+  /* The "Ocean Sunset" palette. The page is Ink Black; surfaces are Ink Black
+     lifted towards Dark Teal; the text is Wheat; the sun is Golden Orange. */
+  --color-page: #001219;
+  --color-surface: #04202a;
+  --color-raised: #082c36;
+  --color-terminal: #000c11;
+  --color-line: #12343e;
+  --color-line-strong: #1f4c57;
   /* Outlines of controls need 3:1 against the page; the hairlines do not reach it. */
-  --color-line-control: #6e6e78;
-  --color-ink: #ede9e0;
-  --color-ink-2: #a6a196;
-  --color-ink-3: #8f8b81;
-  --color-sun: #f2a73b;
-  --color-sun-deep: #c9821a;
-  --color-on-sun: #1a1204;
-  --color-ok: #74c08f;
-  --color-research: #a79bd6;
+  --color-line-control: #4f8a92;
+  --color-ink: #e9d8a6;
+  --color-ink-2: #c4b791;
+  --color-ink-3: #8fbfae;
+  --color-sun: #ee9b00;
+  --color-sun-deep: #ca6702;
+  --color-on-sun: #001219;
+  --color-ok: #94d2bd;
+  --color-research: #ef8a5b;
+  --color-research-deep: #ae2012;
+  --color-teal: #005f73;
+  --color-cyan: #0a9396;
 
   --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -179,9 +184,9 @@
 
   .chip-research {
     color: var(--color-research);
-    border-color: color-mix(in srgb, var(--color-research) 40%, transparent);
+    border-color: color-mix(in srgb, var(--color-research) 45%, transparent);
     border-style: dashed;
-    background: color-mix(in srgb, var(--color-research) 8%, transparent);
+    background: color-mix(in srgb, var(--color-research-deep) 16%, transparent);
   }
 
   /* Buttons. */
@@ -213,7 +218,7 @@
   }
 
   .btn-primary:hover {
-    background: #f7b85c;
+    background: #f5b336;
   }
 
   .btn-primary:active {
@@ -304,11 +309,96 @@
     color: var(--color-ink-3);
   }
 
-  /* The fine dot grid behind the hero and the architecture section. */
+  /* The fine dot grid inside the architecture panel. */
   .dot-grid {
     background-image: radial-gradient(circle at 1px 1px, var(--color-line) 1px, transparent 1.5px);
     background-size: 28px 28px;
     mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 70%, transparent);
+  }
+
+  /* A translucent Ink Black panel that the text of a section sits on, so
+     that it keeps its contrast over the sky, the sun and the sea. Where the
+     browser cannot blur what is behind, the panel is nearly opaque. */
+  .glass {
+    position: relative;
+    background: color-mix(in srgb, var(--color-page) 82%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-ok) 13%, transparent);
+    border-radius: 1rem;
+    box-shadow: 0 1.5rem 4rem -2rem rgb(0 0 0 / 0.7);
+    -webkit-backdrop-filter: blur(12px) saturate(115%);
+    backdrop-filter: blur(12px) saturate(115%);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background: color-mix(in srgb, var(--color-page) 94%, transparent);
+    }
+  }
+
+  /* The bar at the top and the foot of every page, over the scene. */
+  .header-glass,
+  .footer-glass {
+    background: color-mix(in srgb, var(--color-page) 80%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    backdrop-filter: blur(14px) saturate(120%);
+  }
+
+  .footer-glass {
+    background: color-mix(in srgb, var(--color-page) 88%, transparent);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .header-glass,
+    .footer-glass {
+      background: color-mix(in srgb, var(--color-page) 96%, transparent);
+    }
+  }
+
+  /* The hero's words stand on the open sky. A soft shade of Ink Black
+     behind them keeps their contrast wherever the sky is lighter. */
+  .hero-copy {
+    isolation: isolate;
+  }
+
+  .hero-copy::before {
+    content: '';
+    position: absolute;
+    inset: -6rem -14rem -6rem -50vw;
+    z-index: -1;
+    background: linear-gradient(
+      to right,
+      rgb(0 18 25 / 0.85) 0%,
+      rgb(0 18 25 / 0.85) calc(100% - 14rem),
+      rgb(0 18 25 / 0.45) calc(100% - 7rem),
+      transparent 100%
+    );
+    mask-image: linear-gradient(to bottom, transparent, #000 6rem, #000 calc(100% - 6rem), transparent);
+    pointer-events: none;
+  }
+
+  /* On a narrow screen the words come below the sun, over the sea, so they
+     sit on a panel like the sections do. */
+  @media (max-width: 63.99rem) {
+    .hero-copy {
+      padding: 2rem 1.5rem;
+      background: color-mix(in srgb, var(--color-page) 88%, transparent);
+      border: 1px solid color-mix(in srgb, var(--color-ok) 13%, transparent);
+      border-radius: 1rem;
+      -webkit-backdrop-filter: blur(12px) saturate(115%);
+      backdrop-filter: blur(12px) saturate(115%);
+    }
+
+    .hero-copy::before {
+      display: none;
+    }
+  }
+
+  /* The reading column of a documentation page: opaque, for long text. */
+  .paper {
+    background: var(--color-page);
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    box-shadow: 0 1.5rem 4rem -2rem rgb(0 0 0 / 0.8);
   }
 
   /* Terminal panels. */
@@ -396,6 +486,81 @@
     background: transparent;
     border-style: dashed;
   }
+}
+
+/* The stage behind every page. The gradient is the sky, the sun on the
+   horizon and the sea, drawn in CSS: it is shown before the 3D scene has
+   loaded, and stays where the scene cannot run. The scene fades in over it. */
+.stage {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--color-page);
+}
+
+.stage-fallback,
+.stage-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.stage-fallback {
+  --sun-x: 76%;
+  --horizon: 72%;
+  background:
+    radial-gradient(circle at var(--sun-x) calc(var(--horizon) - 5%), #ee9b00 0 2.6rem, rgb(238 155 0 / 0.35) 3.2rem, transparent 9rem),
+    radial-gradient(ellipse 45% 18% at var(--sun-x) var(--horizon), rgb(238 155 0 / 0.42), rgb(202 103 2 / 0.16) 45%, transparent 75%),
+    radial-gradient(ellipse 4% 22% at var(--sun-x) calc(var(--horizon) + 12%), rgb(238 155 0 / 0.2), transparent 70%),
+    linear-gradient(
+      to bottom,
+      #001219 0%,
+      #002c38 calc(var(--horizon) * 0.45),
+      #005f73 calc(var(--horizon) * 0.8),
+      #7a4a1c calc(var(--horizon) - 2%),
+      #ca6702 calc(var(--horizon) - 0.3%),
+      #0a4f5c var(--horizon),
+      #003a47 calc(var(--horizon) + 8%),
+      #00222c calc(var(--horizon) + 18%),
+      #001219 100%
+    );
+}
+
+/* On a narrow screen the sun stands above the words, near the top. */
+@media (max-width: 63.99rem) {
+  .stage-fallback {
+    --sun-x: 50%;
+    --horizon: 36%;
+  }
+}
+
+/* Behind the documentation the sun is lower and further to the side. */
+.stage-fallback-calm {
+  background:
+    radial-gradient(ellipse 40% 16% at 78% 72%, rgb(202 103 2 / 0.4), rgb(187 62 3 / 0.14) 45%, transparent 75%),
+    linear-gradient(
+      to bottom,
+      #000c11 0%,
+      #001a22 35%,
+      #00404d 58%,
+      #6b3a16 68%,
+      #bb3e03 71.5%,
+      #0a4652 72%,
+      #00303b 80%,
+      #001219 100%
+    );
+}
+
+.stage-canvas {
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.stage-canvas[data-ready='true'] {
+  opacity: 1;
 }
 
 /* Reveal on scroll: a short fade and a few pixels of travel, once. */

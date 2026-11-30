@@ -5,7 +5,8 @@ import { useHead } from '../head'
 export function NotFound() {
   useHead(NOT_FOUND_META, null)
   return (
-    <div className="wrap py-28 md:py-36">
+    <div className="wrap py-16 md:py-24">
+      <div className="glass px-6 py-14 md:px-12 md:py-20">
       <p className="label">
         <b>404</b> — Not found
       </p>
@@ -18,6 +19,7 @@ export function NotFound() {
           Home
         </PageButton>
         <PageButton to="/docs/">Documentation</PageButton>
+      </div>
       </div>
     </div>
   )

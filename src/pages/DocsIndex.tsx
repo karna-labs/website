@@ -12,7 +12,8 @@ import { DOC_PAGES, docPath } from '../routes'
 export function DocsIndex() {
   useHead(DOCS_META, '/docs/')
   return (
-    <div className="wrap py-16 md:py-24">
+    <div className="wrap py-8 md:py-12">
+      <div className="glass px-5 py-10 sm:px-8 md:px-12 md:py-16">
       <p className="label">
         <b>Docs</b> — KARNA OS
       </p>
@@ -65,6 +66,7 @@ export function DocsIndex() {
           </ol>
         )}
       </section>
+      </div>
     </div>
   )
 }

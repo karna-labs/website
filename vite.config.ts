@@ -99,5 +99,9 @@ export default defineConfig({
     // The pages loaded later bring no style sheets of their own, so the
     // helper that would preload them is left out.
     modulePreload: false,
+    // The 3D scene, with three.js, is one chunk of about 600 kB (155 kB
+    // gzipped) that is loaded after the page is drawn; it is not split
+    // further, and the warning for chunks above 500 kB would only repeat it.
+    chunkSizeWarningLimit: 700,
   },
 })

@@ -1,10 +1,10 @@
-<img src="brand/icon.svg" width="72" height="72" alt="KARNA Website">
+<img src="brand/icon-3d.png" width="96" height="96" alt="KARNA Website">
 
 # KARNA OS website
 
 The public website of **KARNA OS** (Knowledgeable AI for Responsive Needs & Assistance), an operating system for mobile devices that is being built in public. The site explains what the project is, shows what runs today, publishes the roadmap, and carries the first pages of documentation.
 
-It is a static site: React, TypeScript and Vite, with no server and no third-party requests. It is published with GitHub Pages at `https://karna-labs.github.io/website/`.
+It is a static site: React, TypeScript and Vite, with a 3D scene drawn with three.js behind every page, no server and no third-party requests. It is published with GitHub Pages at `https://karna-labs.github.io/website/`.
 
 This is the `website` repository of the project. KARNA OS is developed by KARNA Labs, the project's organisation on GitHub, `karna-labs`, and is kept in four repositories: `karna`, the main one, which ties the others together; `core`, the system and the SDK; `apps`, the eleven apps; and this one. The organisation's `.github` repository holds its profile page and the policies every repository shares. This repository and `.github` are public. The other three are private: the operating system's source is still being prepared for public release. The site needs none of the others to build. In a clone of the main repository made with its submodules, this repository is the folder `website/`, and `make website` and `make website-dev` at the top of that clone build it and serve it.
 
@@ -76,7 +76,7 @@ node --test scripts/test  # tests of the build scripts
 - `CNAME` is present while the custom domain is not active, or missing or wrong while it is;
 - a page lacks its title, description, canonical link, Open Graph or Twitter tags, manifest link or icon link, or one of those points at a file that is not there.
 
-It also prints the gzipped size of the JavaScript and the CSS, and warns when the JavaScript is above 120 kB. The lists of forbidden words and allowed hosts are constants at the top of `scripts/verify.mjs`.
+It also prints the gzipped size of the JavaScript and the CSS. The JavaScript is counted in two parts: what a page runs **at once** (the scripts `index.html` names and every script they import with an `import` statement) and what is loaded **later** with `import()` (the documentation pages, and the 3D scene with three.js). It warns when the first part is above 120 kB, or when any one script loaded later is above 200 kB. Today the first part is about 105 kB and the scene's script about 155 kB. The budgets, the lists of forbidden words and the allowed hosts are constants at the top of `scripts/verify.mjs`.
 
 ## How the project is organised
 
@@ -105,6 +105,7 @@ website/
 │   ├── pages/              the home page, the documentation hub, a
 │   │                       documentation page, the not-found page
 │   ├── components/         parts shared by sections and pages
+│   ├── scene/              the 3D scene behind the pages (see Design)
 │   ├── styles/             the style sheets
 │   └── assets/             the brand marks and the screenshots
 └── .github/
@@ -114,6 +115,42 @@ website/
 ```
 
 The site has three kinds of address: `/` (the home page), `/docs/` (the documentation hub) and `/docs/<name>/` for every file `docs/<name>.md`.
+
+## Design
+
+The site is drawn in one palette, "Ocean Sunset", and in front of one 3D scene.
+
+**The palette.** Ink Black `#001219`, Dark Teal `#005f73`, Dark Cyan `#0a9396`, Pearl Aqua `#94d2bd`, Wheat `#e9d8a6`, Golden Orange `#ee9b00`, Burnt Caramel `#ca6702`, Rusty Spice `#bb3e03`, Oxidized Iron `#ae2012` and Brown Red `#9b2226`. The colour tokens at the top of `src/styles/index.css` are made from it, and Tailwind turns each into utilities (`bg-page`, `text-ink-2`, `border-line` and so on), so components never write a colour:
+
+| Token | Colour | Used for |
+| --- | --- | --- |
+| `page` | Ink Black `#001219` | the page, the panels, text on the sun colour (`on-sun`) |
+| `surface`, `raised`, `terminal` | Ink Black lifted towards Dark Teal, or deepened | cards, code, terminals |
+| `line`, `line-strong`, `line-control` | tints of Dark Teal | hairlines; `line-control` outlines controls at 3:1 or more |
+| `ink` | Wheat `#e9d8a6` | text |
+| `ink-2`, `ink-3` | muted Wheat `#c4b791`, muted Pearl Aqua `#8fbfae` | secondary and quiet text |
+| `sun`, `sun-deep` | Golden Orange, Burnt Caramel | the primary button, labels, focus outlines |
+| `ok`, `research` | Pearl Aqua, a light Rusty Spice `#ef8a5b` on Oxidized Iron | the status chips |
+
+The status chips are Pearl Aqua for Implemented, Golden Orange for In development, muted Wheat for Planned and Rusty Spice on Oxidized Iron, dashed, for Research. Every text colour has a contrast of at least 4.5:1 against what is behind it: the panels are Ink Black at 82% or more, and the hero's words, which stand on the open sky, have a soft band of Ink Black behind them.
+
+**The scene.** One three.js scene is the stage of the whole site, behind the content; the content itself stays HTML, so it can be read, searched, selected and used with the keyboard and a screen reader. It is a sky (a dome painted by a shader, Ink Black above, Dark Teal, and a warm band of Golden Orange, Burnt Caramel and Rusty Spice at the horizon), the sun with its glow, faint Wheat stars, and the sea: a grid moved by waves in its vertex shader and drawn with flat facets, which catch the sun and make its golden path on the water. On the home page:
+
+- **The hero.** The logo in 3D, the K of `src/assets/brand/mark.svg` (a stem, and a sun whose two rays are the arms of the letter), floats above the sea in polished gold, turning slowly from side to side, bobbing and leaning a little towards the pointer, with the sun's glow on the water below it. Its gold reflects a sunset sky made for it once at start. It is made in `src/scene/world/emblem.ts`, which nothing else depends on, so the emblem can be replaced there alone.
+- **Scrolling** moves the camera forward over the sea while the sun sets: the sky deepens, the stars come out, and the page ends at night.
+- **Architecture.** Six glass plates beside the heading, one for each layer, move apart as the section passes, with a light running down the line that joins them.
+- **What comes next.** Three lights on the horizon, Now, Next and Later, come on one after another as the open space beside the heading passes over the horizon.
+- **Built in public.** The seven product tiles of the family turn in a ring beside the heading. Each shows the product's rendered icon, `src/assets/brand/family3d/<product>.png`, or its flat tile, `src/assets/brand/family/<product>.svg`, if the icon cannot be loaded.
+
+The documentation pages have the same scene, calm: a low camera, dusk, slow waves and none of the objects. Their reading column is an opaque Ink Black panel.
+
+The places where the scene draws an object are empty `SceneAnchor` elements in the page (`src/scene/SceneAnchor.tsx`); each frame the scene reads where its anchor is and draws the object into that box, so the object moves with its section.
+
+**How it is loaded and when it runs.** `src/scene/SceneStage.tsx` is part of the first script. It shows a gradient in CSS of the same sky, sun and sea at once, and once the page has been drawn and the browser is idle it loads `src/scene/world/`, with three.js, as a separate script, then fades the scene in over the gradient. The gradient stays where WebGL 2 is missing, or where the scene fails or loses its graphics context. There is one renderer for the whole visit, kept when the page changes; its pixel ratio is at most 1.5, and 1 on small screens, where the sea and the emblem have less detail and there are fewer stars. It stops drawing while the tab is hidden, draws at half the rate behind the documentation, and releases everything it made when it is removed. The canvas is hidden from assistive technology and takes no pointer events; the emblem follows the pointer through events on the window.
+
+**Reduced motion.** When the reader's system asks for reduced motion, nothing moves by itself: the scene is one still frame at sunset, with no waves, no turning and no change as the page scrolls. A frame is drawn again only when the page is scrolled or resized, so that the objects stay beside their sections, each in a fixed pose.
+
+**Dependencies.** `three` (three.js) is the one runtime dependency added for the scene, pinned to an exact version, with `@types/three` at the same version for the type check. Nothing else draws the scene: no wrapper library. Its textures are drawn in code or come from the repository's own files, so the scene makes no request to any other host.
 
 ## Changing content
 
@@ -315,7 +352,7 @@ Changes to the website are welcome: corrections, clearer wording, accessibility 
 - Keep the site self-contained. It loads nothing from other hosts, and `npm run verify` reports any address that would.
 - Add no dependency without a reason. The build scripts use only Node's standard library.
 - Before proposing a change, run `npm run lint`, `npm run typecheck`, `npm run build`, `npm run verify` and `node --test scripts/test`.
-- Check the result at a phone's width and with the keyboard alone, and with reduced motion turned on.
+- Check the result at a phone's width and with the keyboard alone, with reduced motion turned on, and in a browser with WebGL turned off, where the gradient in CSS stands in for the scene.
 
 The contribution guide of the project as a whole is `CONTRIBUTING.md` in the organisation's `.github` repository. It says which repository a change belongs in, and how a change that spans repositories is made: a change to the system and the page of this site that describes it are two pull requests, followed by one in `karna`.
 
@@ -323,7 +360,7 @@ The contribution guide of the project as a whole is `CONTRIBUTING.md` in the org
 
 The site is set in two typefaces, IBM Plex Sans and IBM Plex Mono. Their files come from the npm packages `@fontsource/ibm-plex-sans` and `@fontsource/ibm-plex-mono`, and the build copies the ones the pages use into `dist/assets/`, so the published site carries them. The fonts are not under the project's licence: each package's `LICENSE` file names IBM Corp. as the copyright holder and licenses the font under the SIL Open Font License, Version 1.1, whose text it includes. After `npm install` the two files are `node_modules/@fontsource/ibm-plex-sans/LICENSE` and `node_modules/@fontsource/ibm-plex-mono/LICENSE`.
 
-The other npm dependencies keep their own licences as well. `package-lock.json` records the licence of each package, and each package carries its licence in `node_modules/`.
+The 3D scene is drawn with three.js, from the npm package `three`, under the MIT licence; its text is `node_modules/three/LICENSE`. The other npm dependencies keep their own licences as well. `package-lock.json` records the licence of each package, and each package carries its licence in `node_modules/`.
 
 ## Licence
 
