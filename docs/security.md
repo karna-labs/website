@@ -86,7 +86,7 @@ The language model is treated as untrusted. It acts only through the bus, under 
 | Explicit permissions | **Implemented** | Approved per app in the Apps app, or when an app asks at the moment it needs a permission. |
 | Secure boot direction | **Planned** | The system partition is not verified at boot. |
 | Signed system components | **Planned** | App packages are signed and checked today. The system image itself is not signed. |
-| Rollback | **Implemented** | Two system slots. A slot put on trial is kept only once the home screen stays up; otherwise the device starts the previous slot again. The running slot cannot be written to, even by root. A slot is put on trial by hand today. |
+| Rollback | **Implemented** | Two system slots. A slot put on trial is kept only once the home screen stays up; otherwise the device starts the previous slot again. The running slot is read-only in the kernel, which stops mistakes; root can still undo that. A slot is put on trial by hand today. |
 | Signed OTA updates | **In development** | Signed system updates, written to the slot that is not running. There is no way yet to deliver one. |
 | Secure storage | **Planned** | App data is private to each app's user, but data on the device is not encrypted. |
 | Application isolation | **Implemented** | One Linux user per app, each in its own view of files, processes and network. |

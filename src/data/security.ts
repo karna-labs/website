@@ -53,7 +53,7 @@ export const SECURITY_GOALS: SecurityGoal[] = [
   { name: 'Privacy controls', status: 'implemented', note: 'Per-app permission switches, no network without a permission, and an assistant that runs on the device. Nothing further exists yet.' },
   { name: 'Secure boot direction', status: 'planned', note: 'The system partition is read-only but is not verified at boot.' },
   { name: 'Signed system components', status: 'planned', note: 'App packages are signed and checked today. The system image itself is not signed.' },
-  { name: 'Rollback', status: 'implemented', note: 'Two system slots. A slot put on trial is kept only once the home screen stays up; otherwise the device starts the previous slot again. The running slot cannot be written to, even by root. A slot is put on trial by hand today.' },
+  { name: 'Rollback', status: 'implemented', note: 'Two system slots. A slot put on trial is kept only once the home screen stays up; otherwise the device starts the previous slot again. The running slot is read-only in the kernel, which stops mistakes; root can still undo that. A slot is put on trial by hand today.' },
   { name: 'Signed OTA updates', status: 'in-development', note: 'Signed system updates, written to the slot that is not running, are in development. There is no way yet to deliver one.' },
   { name: 'Secure storage', status: 'planned', note: 'App data is private to each app’s user, but data on the device is not encrypted.' },
   { name: 'Security disclosure process', status: 'implemented', note: 'The security policy is published in the organisation’s .github repository on GitHub. Reports are made privately with “Report a vulnerability” on the Security tab of the public website repository. Response times are not agreed yet.' },
