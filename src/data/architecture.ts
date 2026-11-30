@@ -50,7 +50,7 @@ export const LAYERS: Layer[] = [
       { name: 'Service bus', detail: 'One broker, karna-busd. The caller’s identity comes from the kernel, and a permission is checked on every call.', status: 'implemented' },
       { name: 'App confinement', detail: 'Own user, own mount, process and IPC namespaces, no network unless granted, no capabilities, a system-call filter.', status: 'implemented' },
       { name: 'Signed packages', detail: 'A .kpk file installs only if its signature matches a trusted publisher key.', status: 'implemented' },
-      { name: 'Permission prompt at first use', detail: 'Today permissions are approved with switches in the Apps app.', status: 'planned' },
+      { name: 'Permission prompt at first use', detail: 'An app asks when it needs a permission; the Apps app asks the person, and an allowed permission is held at once.', status: 'implemented' },
       { name: 'Memory and processor limits', detail: 'A control group per app: 768 MiB of memory for the home screen, 512 MiB for any other app, and at most two processors’ worth of time.', status: 'implemented' },
       { name: 'Disk space limits', detail: 'Limits on the disk space an app may use.', status: 'planned' },
       { name: 'Capability-based security', detail: 'A foundation of capabilities in place of named permissions.', status: 'research' },

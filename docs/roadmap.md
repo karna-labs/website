@@ -36,7 +36,7 @@ Nothing has yet run on a phone. Phases 1 to 3 are largely implemented in the emu
 | System services | **Implemented** | System, settings, notifications, app manager, shared files and assistant, on one service bus. |
 | Security model | **Implemented** | One Linux user per app, namespaces, no capabilities and a system-call filter. See [security.md](security.md). |
 | Permissions | **Implemented** | Checked on every call; an installed app holds none until the person approves it in the Apps app. |
-| A permission prompt at first use | **Planned** | An app is not yet prompted at the moment it first needs a permission. |
+| A permission prompt at first use | **Implemented** | An app can also ask at the moment it needs a permission: the Apps app asks the person, and an allowed permission is held at once (the network after the app starts again); a refusal is remembered until the person turns the permission on. |
 | Storage | **Implemented** | Private data per app, shared storage behind one service, and the hand-over of one chosen file to an app. |
 | Networking | **Implemented** | An app has no network unless it holds the `network` permission. A network status service is **Planned**. |
 | Logging | **Implemented** | A system log and one log per app, kept in memory and lost on reboot. |
@@ -130,7 +130,6 @@ See [ai.md](ai.md).
 The current target is the Developer Edition: a complete system in the emulator that a developer can build apps for, install them on and use day to day. Everything in it can be built and verified without phone hardware. Still open:
 
 - installing apps from a catalogue;
-- asking for a permission when an app first needs it;
 - signed system updates with rollback;
 - verified boot;
 - authenticated developer access in place of the open root console;

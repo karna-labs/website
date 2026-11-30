@@ -23,7 +23,9 @@ A manifest lists what an app asks for. That is a request, not a grant.
 - Permissions are approved and withdrawn in the Apps app, one switch per permission, or with `karna-pkg grant` from the developer shell.
 - Until a permission is approved the app runs without it, and the bus refuses the calls that need it. Withdrawing a permission stops the app.
 
-A prompt at the moment an app first needs a permission is **Planned**.
+- An app can also ask at the moment it needs a permission. The Apps app shows the question in its own words (the app's name as its installed manifest gives it, and what the permission lets it do), and the person allows it or not. An allowed permission is held at once; the network takes effect when the app starts again, which allowing it does. A refusal is remembered until the person turns the permission on; leaving with Back or Home answers nothing. Nothing is asked while the screen is locked.
+
+The question is drawn by the Apps app over the app that asked, which keeps running underneath. The interim compositor does not stop that app from drawing over it.
 
 ### Confinement
 
@@ -81,7 +83,7 @@ The language model is treated as untrusted. It acts only through the bus, under 
 |---|---|---|
 | Capability-oriented design | **Research** | Today's model is named permissions checked per call, and tokens for single files. A capability-based foundation is an idea only. |
 | Sandboxing | **Implemented** | Namespaces, no capabilities and a system-call filter for every app. The filter lists what is refused; a filter that lists what is allowed is **Planned**. |
-| Explicit permissions | **Implemented** | Approved per app in the Apps app. A prompt at first use is **Planned**. |
+| Explicit permissions | **Implemented** | Approved per app in the Apps app, or when an app asks at the moment it needs a permission. |
 | Secure boot direction | **Planned** | The system partition is not verified at boot. |
 | Signed system components | **Planned** | App packages are signed and checked today. The system image itself is not signed. |
 | Signed OTA updates | **Planned** | There is no way to deliver an update to the system itself. |

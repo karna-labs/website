@@ -49,7 +49,7 @@ export const SECURITY_BUILT: SecurityFact[] = [
 export const SECURITY_GOALS: SecurityGoal[] = [
   { name: 'Application isolation', status: 'implemented', note: 'One Linux user per app, each in its own view of files, processes and network.' },
   { name: 'Sandboxing', status: 'implemented', note: 'Namespaces, no capabilities and a system-call filter for every app. The filter lists what is refused; a filter that lists what is allowed is planned.' },
-  { name: 'Explicit permissions', status: 'implemented', note: 'Approved per app in the Apps app. A prompt at first use is planned.' },
+  { name: 'Explicit permissions', status: 'implemented', note: 'Approved per app in the Apps app, or when an app asks at the moment it needs a permission.' },
   { name: 'Privacy controls', status: 'implemented', note: 'Per-app permission switches, no network without a permission, and an assistant that runs on the device. Nothing further exists yet.' },
   { name: 'Secure boot direction', status: 'planned', note: 'The system partition is read-only but is not verified at boot.' },
   { name: 'Signed system components', status: 'planned', note: 'App packages are signed and checked today. The system image itself is not signed.' },

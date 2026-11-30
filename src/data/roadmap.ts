@@ -60,7 +60,7 @@ export const ROADMAP: RoadmapPhase[] = [
       { name: 'System services', status: 'implemented', note: 'System, settings, notifications, app manager, shared files and assistant, on one service bus.' },
       { name: 'Security model', status: 'implemented', note: 'One Linux user per app, namespaces, no capabilities and a system-call filter.' },
       { name: 'Permissions', status: 'implemented', note: 'Checked on every call; an installed app holds none until the person approves it in the Apps app.' },
-      { name: 'A permission prompt at first use', status: 'planned', note: 'An app is not yet prompted at the moment it first needs a permission.' },
+      { name: 'A permission prompt at first use', status: 'implemented', note: 'An app can also ask at the moment it needs a permission: the Apps app asks the person, and an allowed permission is held at once (the network after the app starts again); a refusal is remembered until the person turns the permission on.' },
       { name: 'Storage', status: 'implemented', note: 'Private data per app, shared storage behind one service, and the hand-over of one chosen file to an app.' },
       { name: 'Networking', status: 'implemented', note: 'An app has no network unless it holds the network permission. A network status service is planned.' },
       { name: 'Logging', status: 'implemented', note: 'A system log and one log per app, kept in memory and lost on reboot.' },

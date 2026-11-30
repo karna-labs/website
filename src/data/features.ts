@@ -67,6 +67,7 @@ export const FEATURES: Feature[] = [
         done('Every app is its own Linux user, with its own view of the files, the processes and the network.'),
         done('An app has no network unless it holds the network permission. None of the apps shipped with the system holds it.'),
         done('An installed app holds no permission until the person approves it, one switch per permission.'),
+        done('An app that needs a permission it does not hold asks the person at that moment: Allow or Don’t allow.'),
         done('An app can be handed one file the person chooses instead of access to all shared files.'),
         done('The assistant’s model runs on the device.'),
       ],
@@ -74,7 +75,6 @@ export const FEATURES: Feature[] = [
     planned: {
       heading: 'Planned',
       lines: [
-        planned('A prompt at the moment an app first needs a permission.'),
         planned('Encryption of the data on the device. The screen lock does not encrypt anything today.'),
         planned('A person’s control over what the assistant remembers. Today it remembers nothing between restarts.'),
       ],

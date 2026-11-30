@@ -33,7 +33,7 @@ Every capability in this documentation carries one of four words.
 | Languages | **Implemented** | 23 languages. English and Kannada were written by the project; the other 21 are draft translations awaiting review by native speakers. |
 | Installing a package file from the interface | **Implemented** | The Apps app installs a signed package file from the Downloads folder, after showing its version, its publisher's key and the permissions it asks for. |
 | Limits on an app's memory and processor time | **Implemented** | Each app runs in a control group of its own. Limits on disk space are **Planned**. |
-| A prompt when an app first needs a permission | **Planned** | Today permissions are approved with switches in the Apps app. |
+| A prompt when an app first needs a permission | **Implemented** | The Apps app asks the person, Allow or Don't allow. Permissions can also be changed with switches in the Apps app. |
 | Sound and voice | **Planned** | The device has no audio. |
 | System updates, verified boot, disk encryption | **Planned** | See [security.md](security.md#known-limits). |
 | The project's own compositor, an app switcher | **Planned** | The current compositor is an interim one. |
