@@ -181,13 +181,14 @@ It checks the running system:
 
 - the system partition is read-only;
 - every service is up;
-- apps launch and are confined;
-- an app without a permission is refused;
+- apps launch and are confined, and each app's memory and processor time are limited;
+- an app without a permission is refused, and can ask the person for it;
 - settings, notifications and shared files work;
 - a file can be handed to one app;
 - the screen locks and unlocks with a PIN;
 - the assistant acts on commands in several languages;
 - a signed update installs and a tampered package is refused;
+- a package file in Downloads installs by the rules: an older version, a file changed since it was listed, a link and an unknown publisher are refused, and an approval is kept or asked for again as it should be;
 - the device powers off cleanly.
 
 Neither command runs in continuous integration, because the boot test needs a built image, which takes a long time to make, and QEMU. Both are run by hand. Continuous integration of the `core` repository is **Implemented**: on every push and pull request, GitHub Actions runs the Rust services' tests with no compiler warnings allowed, the SDK packages' checks and the translation check. Continuous integration of the `apps` repository is **Planned**.
